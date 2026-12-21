@@ -90,6 +90,25 @@ previous one. Ports with no `block` draw without a device box; ports absent from
 * block widths clamped to 380 px; panel scale clamped to 0.6–3.2
 * every segment of `n` ports yields exactly `n` connector anchors
 
+## Validation & error handling
+
+`render()` validates the spec first and raises `SpecError` listing **every** problem
+at once, each with a path into the document and did-you-mean hints:
+
+```
+$ python3 -m rackscape --check /tmp/bad.json
+/tmp/bad.json: 3 problem(s)
+  - panel.segments[0].cols: must be an integer >= 1, got 0
+  - panel.segments[1].type: unknown cage type 'qsfp+'; did you mean 'sfp+'?
+  - panel.segments[1]: port id '1' already defined by panel.segments[0]
+```
+
+`python3 -m rackscape --check <files>` validates without rendering (exit 1 on any
+problem). Malformed JSON is reported with line/column. `validate(spec)` is also
+importable and returns the error list directly. Optional keys (`title`, `captured`,
+`legend_vlans`, per-port state) may be omitted; unknown-but-harmless values are
+rejected rather than silently ignored.
+
 ## Tests
 
 ```

@@ -21,6 +21,182 @@ GAP = 30      # horizontal gap between block slots
 LANE = 3      # px between connector lanes
 PAD_TOP = 108 # space for title+legend above top blocks
 
+import difflib
+
+
+class SpecError(ValueError):
+    """Spec failed validation; str(e) lists every problem found."""
+
+
+def _didyoumean(word, options):
+    m = difflib.get_close_matches(str(word), list(options), n=1, cutoff=0.5)
+    return f"; did you mean {m[0]!r}?" if m else ""
+
+
+def _num(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def validate(spec):
+    """Return list of human-readable error strings for spec (empty = valid)."""
+    errs = []
+    def err(path, msg):
+        errs.append(f"{path}: {msg}")
+
+    if not isinstance(spec, dict):
+        return [f"spec: must be a JSON object, got {type(spec).__name__}"]
+    for k in ('name', 'panel'):
+        if k not in spec:
+            err('spec', f"missing required key {k!r}")
+    if errs:
+        return errs
+    if not isinstance(spec['name'], str) or not spec['name'].strip():
+        err('name', f"must be a non-empty string, got {spec['name']!r}")
+
+    panel = spec['panel']
+    if not isinstance(panel, dict):
+        err('panel', f"must be an object, got {type(panel).__name__}")
+        return errs
+    segs = panel.get('segments')
+    vports = panel.get('ports')
+    if panel.get('kind') == 'virtual' or (segs is None and vports is not None):
+        if not isinstance(vports, list) or not vports:
+            err('panel.ports', 'virtual panel needs a non-empty "ports" list')
+        else:
+            for i, p in enumerate(vports):
+                at = f'panel.ports[{i}]'
+                if not isinstance(p, dict):
+                    err(at, f"must be an object, got {type(p).__name__}"); continue
+                if 'name' not in p:
+                    err(at, "missing required key 'name'")
+                if 'lines' in p and not (isinstance(p['lines'], list) and all(
+                        isinstance(l, list) and len(l) == 2 and all(isinstance(c, str) for c in l)
+                        for l in p['lines'])):
+                    err(at + ".lines", "must be a list of [name, ips] string pairs")
+                if 'w' in p and not _num(p['w']):
+                    err(at + '.w', f"must be a number, got {p['w']!r}")
+        return errs
+
+    if segs is None:
+        err('panel', "needs either 'segments' (physical) or kind 'virtual' with 'ports'")
+        return errs
+    if not isinstance(segs, list) or not segs:
+        err('panel.segments', 'must be a non-empty list')
+        return errs
+
+    known_kinds = ('rj45', 'cage', 'lcd', 'block', 'gap')
+    seen_ids, port_owner = set(), {}
+    for i, seg in enumerate(segs):
+        at = f'panel.segments[{i}]'
+        if not isinstance(seg, dict):
+            err(at, f"must be an object, got {type(seg).__name__}"); continue
+        kind = seg.get('kind')
+        if kind is None:
+            err(at, f"missing 'kind' (one of {', '.join(known_kinds)})"); continue
+        if kind not in known_kinds:
+            err(at + '.kind', f"unknown segment kind {kind!r}{_didyoumean(kind, known_kinds)}"); continue
+        if seg.get('id'):
+            seen_ids.add(seg['id'])
+        al = seg.get('align_left')
+        if al is not None and al not in seen_ids:
+            err(at + '.align_left', f"references {al!r}, which no earlier segment defines")
+        if kind == 'gap':
+            if not _num(seg.get('px')):
+                err(at + '.px', f"gap needs a numeric px, got {seg.get('px')!r}")
+            continue
+        if kind == 'lcd':
+            lines = seg.get('lines', [])
+            if not (isinstance(lines, list) and all(isinstance(x, str) for x in lines)):
+                err(at + '.lines', f"must be a list of strings, got {lines!r}")
+            continue
+        if kind == 'block':
+            for kk in ('w', 'h'):
+                if kk in seg and not _num(seg[kk]):
+                    err(at + '.' + kk, f"must be a number, got {seg[kk]!r}")
+            continue
+        # rj45 / cage
+        n = seg.get('n')
+        if not (isinstance(n, int) and not isinstance(n, bool) and n >= 1):
+            err(at + '.n', f"{kind} needs an integer n >= 1, got {n!r}")
+            continue
+        cols = seg.get('cols', n)
+        if not (isinstance(cols, int) and not isinstance(cols, bool) and cols >= 1):
+            err(at + '.cols', f"must be an integer >= 1, got {cols!r}")
+        start = seg.get('start', 1)
+        if not (isinstance(start, int) and not isinstance(start, bool)):
+            err(at + '.start', f"must be an integer, got {start!r}")
+        idfmt = seg.get('idfmt', '{}')
+        if not isinstance(idfmt, str):
+            err(at + '.idfmt', f"must be a string like 'ge{{}}', got {idfmt!r}")
+        elif idfmt.count('{}') != 1:
+            err(at + '.idfmt', f"must contain exactly one '{{}}' placeholder, got {idfmt!r}")
+        if kind == 'cage':
+            t = seg.get('type', 'sfp')
+            if t not in GEO:
+                err(at + '.type', f"unknown cage type {t!r}{_didyoumean(t, sorted(GEO))}")
+            orient = seg.get('orient', 'row')
+            if orient not in ('row', 'col'):
+                err(at + '.orient', f"must be 'row' or 'col', got {orient!r}")
+            up = seg.get('up', -1)
+            if not (isinstance(up, int) and not isinstance(up, bool)):
+                err(at + '.up', f"must be an integer cage index, got {up!r}")
+        sides = seg.get('sides')
+        if sides is not None:
+            nrows = -(-n // cols) if kind == 'rj45' else (1 if seg.get('orient') != 'col' else n)
+            if not (isinstance(sides, list) and len(sides) >= nrows):
+                err(at + '.sides', f"needs a list of {nrows} 'up'/'down' entries, got {sides!r}")
+        for label, sv in ((None, sides), ('side', seg.get('side'))):
+            if sv is None:
+                continue
+            vals = sv if isinstance(sv, list) else [sv]
+            for v in vals:
+                if v not in ('up', 'down'):
+                    p2 = at + '.sides' if label is None else at + '.side'
+                    err(p2, f"must be 'up' or 'down', got {v!r}")
+        # duplicate ids across the panel
+        try:
+            for j in range(n):
+                pid = idfmt.format(start + j) if isinstance(idfmt, str) else None
+                if pid is None:
+                    break
+                if pid in port_owner:
+                    err(at, f"port id {pid!r} already defined by panel.segments[{port_owner[pid]}]")
+                    break
+                port_owner[pid] = i
+        except (IndexError, KeyError):
+            pass
+
+    ports = spec.get('ports', {})
+    if not isinstance(ports, dict):
+        err('ports', f"must be an object keyed by port id, got {type(ports).__name__}")
+    else:
+        known_block = ('dev', 'core', 'nomac')
+        for pid, st in ports.items():
+            at = f"ports[{pid!r}]"
+            if not isinstance(st, dict):
+                err(at, f"must be an object, got {type(st).__name__}"); continue
+            for kk in ('up', 'learned', 'poe_on'):
+                if kk in st and not isinstance(st[kk], bool):
+                    err(at + '.' + kk, f"must be true/false, got {st[kk]!r}")
+            if 'watts' in st and st['watts'] is not None and not _num(st['watts']):
+                err(at + '.watts', f"must be a number or null, got {st['watts']!r}")
+            blk = st.get('block')
+            if blk is not None:
+                if not isinstance(blk, dict):
+                    err(at + '.block', f"must be an object, got {type(blk).__name__}")
+                    continue
+                bk = blk.get('kind')
+                if bk not in known_block:
+                    err(at + '.block.kind', f"unknown block kind {bk!r}{_didyoumean(bk, known_block)}")
+                lines = blk.get('lines')
+                if not (isinstance(lines, list) and lines and all(
+                        isinstance(l, list) and 1 <= len(l) <= 2 and all(isinstance(c, str) for c in l)
+                        for l in lines)):
+                    err(at + '.block.lines',
+                        f"must be a non-empty list of [name, ips] string pairs, got {lines!r}")
+    return errs
+
+
 def port(spec, pid):
     return spec.get('ports', {}).get(pid, {})
 
@@ -305,7 +481,12 @@ def render_svg(spec, cells, chassis_w, chassis_h, y_base, drops, x_off=0):
     return '\n'.join(s)
 
 def render(spec, out=None):
-    """spec dict -> face-<name>.svg. Returns svg path."""
+    """spec dict -> face-<name>.svg. Returns svg path. Raises SpecError listing
+    every problem if the spec is malformed."""
+    errs = validate(spec)
+    if errs:
+        raise SpecError(f'spec {spec.get("name", "?")!r} has {len(errs)} problem(s):\n  - '
+                        + '\n  - '.join(errs))
     if spec['panel'].get('kind') == 'virtual':
         cells, cw, chh, drops = draw_virtual(spec)
         svg = render_svg(spec, cells, cw, chh, 84, drops, 0)

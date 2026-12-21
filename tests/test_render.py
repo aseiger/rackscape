@@ -21,7 +21,8 @@ import xml.etree.ElementTree as ET
 from glob import glob
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from rackscape.render import GEO, band_span, draw_panel, measure, port, render, render_svg  # noqa: E402
+from rackscape.render import (GEO, SpecError, band_span, draw_panel, measure,  # noqa: E402
+                       port, render, render_svg, validate)
 
 TMP = os.path.join(os.path.dirname(__file__), '_out')
 os.makedirs(TMP, exist_ok=True)
@@ -166,11 +167,13 @@ class TestBlocks(unittest.TestCase):
         W, H = canvas(svg)
         self.assertGreater(H, 26 + 20 * 30)
 
-    def test_unknown_block_kind_falls_back_to_dev(self):
+    def test_unknown_block_kind_is_a_clean_error(self):
+        from rackscape.render import SpecError
         spec = base_spec([{'kind': 'rj45', 'n': 1, 'start': 1, 'idfmt': 'p{}', 'side': 'down'}],
                          {'p1': mk_port(blk=dev(kind='whatever'))})
-        svg = render_str(spec)
-        self.assertIn('#8aa4c8', svg)
+        with self.assertRaises(SpecError) as cm:
+            render_str(spec)
+        self.assertIn('block kind', str(cm.exception))
 
     def test_every_band_kind(self):
         ports = {f'p{i}': mk_port(blk=dev(kind=k)) for i, k in enumerate(('dev', 'core', 'nomac'))}
@@ -308,11 +311,14 @@ class TestLenientKeys(unittest.TestCase):
         svg = render_str(spec)
         canvas(svg)
 
-    def test_unknown_port_type_falls_back(self):
+    def test_unknown_cage_type_is_a_clean_error(self):
+        from rackscape.render import SpecError
         spec = base_spec([{'kind': 'cage', 'type': 'nonexistent-type', 'n': 2, 'start': 1,
                            'idfmt': 'p{}', 'side': 'down'}],
                          {f'p{i}': mk_port() for i in (1, 2)})
-        render_str(spec)
+        with self.assertRaises(SpecError) as cm:
+            render_str(spec)
+        self.assertIn('cage type', str(cm.exception))
 
 
 class TestBandSpan(unittest.TestCase):
@@ -323,6 +329,88 @@ class TestBandSpan(unittest.TestCase):
 
     def test_empty(self):
         self.assertEqual(band_span([]), 0)
+
+
+class TestValidation(unittest.TestCase):
+    """Malformed specs must fail with SpecError listing every problem + locations."""
+
+    _v = staticmethod(validate)
+
+    def _bad(self, spec, *substrings):
+        errs = self._v(spec)
+        self.assertTrue(errs, 'expected validation errors')
+        joined = '\n'.join(errs)
+        for sub in substrings:
+            self.assertIn(sub, joined)
+        return errs
+
+    def test_not_a_dict(self):
+        self._bad([], 'must be a JSON object')
+
+    def test_missing_name_and_panel(self):
+        self._bad({'title': 'x'}, "missing required key 'name'", "missing required key 'panel'")
+
+    def test_unknown_segment_kind_with_hint(self):
+        self._bad(base_spec([{'kind': 'rj4', 'n': 4}], {}), "unknown segment kind 'rj4'", "did you mean 'rj45'")
+
+    def test_cage_type_typo_hint(self):
+        self._bad(base_spec([{'kind': 'cage', 'type': 'qsfp+', 'n': 1}], {}), "did you mean")
+
+    def test_bad_counts(self):
+        self._bad(base_spec([{'kind': 'rj45', 'n': 0}], {}), 'integer n >= 1')
+        self._bad(base_spec([{'kind': 'rj45', 'n': 'eight'}], {}), 'integer n >= 1')
+        self._bad(base_spec([{'kind': 'rj45', 'n': 4, 'cols': 0}], {}), 'cols')
+
+    def test_bad_idfmt(self):
+        self._bad(base_spec([{'kind': 'rj45', 'n': 2, 'idfmt': 'ge'}], {}), "exactly one")
+        self._bad(base_spec([{'kind': 'rj45', 'n': 2, 'idfmt': '{}-{}'}], {}), "exactly one")
+
+    def test_bad_side(self):
+        self._bad(base_spec([{'kind': 'rj45', 'n': 2, 'side': 'sideways'}], {}), "'up' or 'down'")
+
+    def test_sides_too_short(self):
+        self._bad(base_spec([{'kind': 'rj45', 'n': 8, 'cols': 4, 'sides': ['up']}], {}), 'sides')
+
+    def test_align_left_unknown(self):
+        self._bad(base_spec([{'kind': 'rj45', 'n': 2, 'align_left': 'nope'}], {}), 'no earlier segment')
+
+    def test_duplicate_port_ids(self):
+        self._bad(base_spec([{'kind': 'rj45', 'id': 'a', 'n': 4, 'start': 1},
+                             {'kind': 'rj45', 'n': 4, 'start': 1}], {}), 'already defined')
+
+    def test_gap_missing_px(self):
+        self._bad(base_spec([{'kind': 'gap'}], {}), 'numeric px')
+
+    def test_ports_shape_errors(self):
+        self._bad(base_spec([{'kind': 'rj45', 'n': 1}], {'p1': 'yes'}), 'ports')
+        self._bad(base_spec([{'kind': 'rj45', 'n': 1}], {'p1': {'up': 'yes'}}), 'true/false')
+        self._bad(base_spec([{'kind': 'rj45', 'n': 1}], {'p1': {'watts': 'lots'}}), 'watts')
+        self._bad(base_spec([{'kind': 'rj45', 'n': 1}],
+                            {'p1': {'block': {'kind': 'dev', 'lines': 'oops'}}}), 'block.lines')
+
+    def test_virtual_panel_errors(self):
+        self._bad({'name': 'v', 'panel': {'kind': 'virtual'}}, "non-empty")
+        self._bad({'name': 'v', 'panel': {'kind': 'virtual', 'ports': [{'lab': 'x'}]}}, "'name'")
+
+    def test_all_errors_reported_at_once(self):
+        errs = self._bad(base_spec([{'kind': 'nope1', 'n': 1}, {'kind': 'nope2', 'n': 1}], {}))
+        self.assertEqual(len(errs), 2)
+
+    def test_valid_examples_stay_valid(self):
+        from glob import glob as _g
+        for f in _g(os.path.join(os.path.dirname(__file__), '..', 'examples', '*.json')):
+            with self.subTest(f=os.path.basename(f)):
+                self.assertEqual(self._v(json.load(open(f))), [])
+
+    def test_render_raises_spec_error(self):
+        from rackscape.render import SpecError, render as _r
+        old = os.getcwd()
+        os.chdir(TMP)
+        try:
+            with self.assertRaises(SpecError):
+                _r({'name': 'x', 'panel': {'segments': [{'kind': 'rj45'}]}})
+        finally:
+            os.chdir(old)
 
 
 class TestExamples(unittest.TestCase):
