@@ -13,7 +13,13 @@ byte-identical SVG out, so diagrams are diffable artifacts.
 python3 -m rackscape examples/tor48.json --png
 ```
 
-![example](docs/demo.png)
+![full-featured demo](docs/img/full-featured.png)
+
+*A generic 24×GE PoE + 4×SFP switch spec exercising every annotation: link-state colors, PoE dots with
+watts, untagged/trunked VLAN labels, gold core uplink, no-MAC and bridge-offset access blocks, multi-device
+ports, evidence tags, custom legend chips.*
+
+**🖼 Live gallery: 30+ real-world switch layouts at [aseiger.github.io/rackscape](https://aseiger.github.io/rackscape/)** — specs under `examples/homelab/`.
 
 ## What it draws
 
