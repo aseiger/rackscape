@@ -417,8 +417,20 @@ def build_drops(spec, anchors):
                           [tuple(l) for l in blk['lines']], blk.get('tag', ''), lbl))
     return drops
 
-TAN60 = 1.7321          # max connector slope: lines stay within 60 deg of vertical
+MAX_ANGLE = 70          # default: connectors stay within this many deg of vertical
+                        # (spec can override via panel.max_angle; lower = steeper/straighter lines)
 SLACK = 8               # px extra separation so tests pass with margin
+
+
+def _tan_limit(spec):
+    import math
+    a = spec.get('panel', {}).get('max_angle', MAX_ANGLE)
+    try:
+        a = float(a)
+    except (TypeError, ValueError):
+        a = MAX_ANGLE
+    a = min(max(a, 15.0), 85.0)
+    return math.tan(math.radians(a))
 
 
 def _band_slots(grp, dims, W):
@@ -508,7 +520,7 @@ def render(spec, out=None):
         V = sorted(drops, key=lambda t: t[1])
         Wv = max(cw + 80, band_span(sorted((t[1], measure(t[5])[0]) for t in V))) if V else cw + 80
         dimsV = {id(t): measure(t[5]) for t in V}
-        vgap = max(26, _band_dx(V, dimsV, Wv)/TAN60 + SLACK) if V else 26
+        vgap = max(26, _band_dx(V, dimsV, Wv)/_tan_limit(spec) + SLACK) if V else 26
         svg = render_svg(spec, cells, cw, chh, 84, drops, 0, dn_gap=vgap)
     else:
         S = 1.0
@@ -531,9 +543,9 @@ def render(spec, out=None):
         dimsT = {id(t): measure(t[5]) for t in tmp}
         upsT = sorted([t for t in tmp if t[3] == 'up'], key=lambda t: t[1])
         downsT = sorted([t for t in tmp if t[3] == 'down'], key=lambda t: t[1])
-        up_gap = max(26, _band_dx(upsT, dimsT, W)/TAN60 + SLACK) if upsT else 26
+        up_gap = max(26, _band_dx(upsT, dimsT, W)/_tan_limit(spec) + SLACK) if upsT else 26
         dn_gap = max(14 + LANE*max(len(upsT), len(downsT)) + 12,
-                     _band_dx(downsT, dimsT, W)/TAN60 + SLACK) if downsT else 26
+                     _band_dx(downsT, dimsT, W)/_tan_limit(spec) + SLACK) if downsT else 26
         y_base = PAD_TOP + (max_up_h + up_gap + LANE*n_up + 14 if n_up else 0)
         x_off = (W - cw0) / 2 - 40
         px, cells, cw, chh = draw_panel(spec, y_base, x_off, S)

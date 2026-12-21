@@ -433,9 +433,20 @@ class TestConnectorSlope(unittest.TestCase):
         return out
 
     def _check(self, spec):
+        from rackscape.render import MAX_ANGLE
+        limit = spec.get('panel', {}).get('max_angle', MAX_ANGLE)
         angs = self._angles(render_str(spec))
         worst = max(angs)
-        self.assertLessEqual(worst, 60.5, f'connector leans {worst:.1f} deg off vertical')
+        self.assertLessEqual(worst, limit + 0.5, f'connector leans {worst:.1f} deg off vertical (limit {limit})')
+
+    def test_max_angle_knob(self):
+        import math as m
+        ports = {f'p{i}': mk_port(blk=dev('a-very-long-hostname-number-' + str(i), '10.200.200.' + str(i)))
+                 for i in range(1, 4)}
+        spec = base_spec([{'kind': 'rj45', 'n': 3, 'start': 1, 'idfmt': 'p{}', 'side': 'down'}], ports)
+        spec['panel']['max_angle'] = 40
+        angs = self._angles(render_str(spec))
+        self.assertLessEqual(max(angs), 40.5)
 
     def test_full_featured_example(self):
         import json as _j
