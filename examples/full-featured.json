@@ -1,0 +1,315 @@
+{
+ "name": "full-featured",
+ "title": "Generic 24\u00d7GE PoE + 4\u00d7SFP \u2014 every annotation the engine supports",
+ "stamp": "synthetic demo data",
+ "legend_vlans": {
+  "10": "Servers",
+  "99": "Mgmt"
+ },
+ "vlan_colors": {
+  "10": "#2aa198",
+  "99": "#5c8a34"
+ },
+ "legend_extra": [
+  [
+   "#f3f7f3",
+   "#7aa87a",
+   "access via bridge-offset"
+  ]
+ ],
+ "panel": {
+  "segments": [
+   {
+    "kind": "lcd",
+    "lines": [
+     "OS-24P",
+     "PoE 370W"
+    ],
+    "h": 82
+   },
+   {
+    "kind": "gap",
+    "px": 16
+   },
+   {
+    "kind": "rj45",
+    "id": "b",
+    "n": 12,
+    "start": 1,
+    "poe": true,
+    "top": 12,
+    "side": "up"
+   },
+   {
+    "kind": "rj45",
+    "align_left": "b",
+    "n": 12,
+    "start": 13,
+    "poe": true,
+    "top": 60,
+    "side": "down"
+   },
+   {
+    "kind": "gap",
+    "px": 24
+   },
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 4,
+    "start": 0,
+    "idfmt": "s{}",
+    "up": 0,
+    "vcenter": true,
+    "side": "down"
+   }
+  ],
+  "uplink": "s0"
+ },
+ "ports": {
+  "1": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 6.4,
+   "vlan_label": "v99",
+   "vlan_color": "#5c8a34",
+   "block": {
+    "kind": "dev",
+    "tag": "lldp",
+    "lines": [
+     [
+      "ap-01",
+      "10.0.99.11"
+     ]
+    ]
+   }
+  },
+  "2": {
+   "up": false,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "",
+   "vlan_color": "#667"
+  },
+  "3": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v99",
+   "vlan_color": "#5c8a34",
+   "block": {
+    "kind": "nomac",
+    "tag": "",
+    "lines": [
+     [
+      "no MAC learned",
+      ""
+     ]
+    ]
+   }
+  },
+  "4": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 15.4,
+   "vlan_label": "v10 +v99",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "fdb \u00b7 2 macs",
+    "lines": [
+     [
+      "kiosk-a",
+      "10.0.10.41"
+     ],
+     [
+      "printer-3",
+      "10.0.10.42"
+     ]
+    ]
+   }
+  },
+  "5": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10",
+   "vlan_color": "#2aa198",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "nas-01",
+      "10.0.10.7"
+     ]
+    ]
+   }
+  },
+  "6": {
+   "up": true,
+   "learned": false,
+   "poe_on": true,
+   "watts": 4.3,
+   "vlan_label": "v99",
+   "vlan_color": "#5c8a34"
+  },
+  "7": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10",
+   "vlan_color": "#2aa198",
+   "block": {
+    "kind": "acc",
+    "tag": "via bp-offset",
+    "lines": [
+     [
+      "downstream-switch",
+      "unknown IPs"
+     ]
+    ]
+   }
+  },
+  "12": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 8.1,
+   "vlan_label": "v99",
+   "vlan_color": "#5c8a34",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "camera-door",
+      "10.0.99.31"
+     ]
+    ]
+   }
+  },
+  "13": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10",
+   "vlan_color": "#2aa198",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "srv-013",
+      "10.0.10.13"
+     ]
+    ]
+   }
+  },
+  "14": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10",
+   "vlan_color": "#2aa198",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "srv-014",
+      "10.0.10.14"
+     ]
+    ]
+   }
+  },
+  "15": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10",
+   "vlan_color": "#2aa198",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "srv-015",
+      "10.0.10.15"
+     ]
+    ]
+   }
+  },
+  "20": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 3.2,
+   "vlan_label": "v99",
+   "vlan_color": "#5c8a34",
+   "block": {
+    "kind": "dev",
+    "tag": "lldp",
+    "lines": [
+     [
+      "voip-tap",
+      "10.0.99.60"
+     ]
+    ]
+   }
+  },
+  "24": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10",
+   "vlan_color": "#2aa198"
+  },
+  "s0": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "all",
+   "vlan_color": "#8a6d1a",
+   "block": {
+    "kind": "core",
+    "tag": "",
+    "lines": [
+     [
+      "CORE / SPINE",
+      "all VLANs \u2014 trunk"
+     ]
+    ]
+   }
+  },
+  "s1": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10 +v99",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "lag 1",
+    "lines": [
+     [
+      "peer-switch-b",
+      "2\u00d710G LAG"
+     ]
+    ]
+   }
+  }
+ }
+}

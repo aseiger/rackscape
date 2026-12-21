@@ -146,6 +146,19 @@ def main():
     os.makedirs(os.path.join(ROOT, 'examples', 'homelab'), exist_ok=True)
     os.makedirs(os.path.join(ROOT, 'docs', 'img'), exist_ok=True)
     cards = []
+    # hero: full-featured demo exercising every annotation type
+    hero = os.path.join(ROOT, 'examples', 'full-featured.json')
+    if os.path.exists(hero):
+        hspec = json.load(open(hero))
+        import re as _re
+        hpath = render(hspec, os.path.join(ROOT, 'docs', 'img', hspec['name'] + '.svg'))
+        hw, hh = map(lambda v: int(float(v)),
+                     _re.search(r'width="([0-9.]+)" height="([0-9.]+)"', open(hpath).read(400)).groups())
+        subprocess.run(['google-chrome', '--headless', '--disable-gpu', '--hide-scrollbars',
+                        '--force-device-scale-factor=1.6', f'--window-size={hw},{hh}',
+                        f'--screenshot={hpath[:-4]}.png', 'file://' + hpath], capture_output=True)
+        os.remove(hpath)
+        cards.append((hspec['name'], hspec['title'] + '   ★ full-featured demo'))
     for mid, name, segs in MODELS:
         spec = spec_for(mid, name, segs)
         json.dump(spec, open(os.path.join(ROOT, 'examples', 'homelab', f'{mid}.json'), 'w'), indent=1)
