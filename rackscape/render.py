@@ -115,7 +115,7 @@ def draw_panel(spec, y_base, x_off=0, S=1.0):
                 for ci in range(cols):
                     idx = gi * cols + ci
                     if idx >= seg['n']: break
-                    num = seg['start'] + idx
+                    num = seg.get('start', 1) + idx
                     pid = seg.get('idfmt', '{}').format(num)
                     st = port(spec, pid)
                     uplink = pid == pan.get('uplink') or seg.get('uplink')
@@ -146,7 +146,7 @@ def draw_panel(spec, y_base, x_off=0, S=1.0):
             top0 = (base_h - grid_h) / 2 if seg.get('vcenter') else seg.get('top', 12 if cols == 1 else 18)
             x_line = x
             for i in range(seg['n']):
-                num = seg['start'] + i
+                num = seg.get('start', 1) + i
                 pid = seg.get('idfmt', '{}').format(num)
                 st = port(spec, pid)
                 uplink = (i == seg.get('up', -1)) or pid == pan.get('uplink') or seg.get('uplink')
@@ -258,7 +258,7 @@ def render_svg(spec, cells, chassis_w, chassis_h, y_base, drops, x_off=0):
          ''.join(f'<rect x="{40+i*132}" y="70" width="11" height="9" rx="2" fill="{vcolors.get(str(v),"#888")}"/>'
                  f'<text x="{56+i*132}" y="78" font-size="10" fill="#555">v{v} {esc(n)}</text>'
                  for i, (v, n) in enumerate(vlans.items())),
-         f'<text x="{40+len(vlans)*132}" y="78" font-size="10" fill="#777">PVID plain · +trunked</text>',
+         (f'<text x="{40+len(vlans)*132}" y="78" font-size="10" fill="#777">PVID plain · +trunked</text>' if vlans else ''),
          f'<rect x="{40+x_off}" y="{y_base}" width="{chassis_w}" height="{chassis_h}" rx="10" fill="#eceff1" stroke="#90a4ae" stroke-width="1.5"/>'] + cells
     up_bottom = y_base - 26
     for grp, block_y, lane_fn in (

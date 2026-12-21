@@ -1,0 +1,26 @@
+{
+ "name": "cbs250-24t-4g",
+ "title": "Cisco CBS250-24T-4G",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 24,
+    "start": 1
+   },
+   {
+    "kind": "gap",
+    "px": 24
+   },
+   {
+    "kind": "cage",
+    "type": "sfp",
+    "n": 4
+   }
+  ]
+ },
+ "ports": {}
+}

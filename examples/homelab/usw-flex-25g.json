@@ -1,0 +1,27 @@
+{
+ "name": "usw-flex-25g",
+ "title": "UniFi USW-Flex 2.5G",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 5,
+    "start": 1,
+    "poe": true
+   },
+   {
+    "kind": "gap",
+    "px": 18
+   },
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 1
+   }
+  ]
+ },
+ "ports": {}
+}

@@ -1,0 +1,38 @@
+{
+ "name": "crs326-24g-2s",
+ "title": "MikroTik CRS326-24G-2S+RM",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "id": "b",
+    "n": 12,
+    "start": 1,
+    "top": 12,
+    "side": "up"
+   },
+   {
+    "kind": "rj45",
+    "align_left": "b",
+    "n": 12,
+    "start": 13,
+    "top": 60,
+    "side": "down"
+   },
+   {
+    "kind": "gap",
+    "px": 24
+   },
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 2,
+    "vcenter": true
+   }
+  ]
+ },
+ "ports": {}
+}

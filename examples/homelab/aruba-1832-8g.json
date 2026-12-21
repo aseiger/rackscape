@@ -1,0 +1,27 @@
+{
+ "name": "aruba-1832-8g",
+ "title": "Aruba Instant On 1832 8G PoE 2SFP",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 8,
+    "start": 1,
+    "poe": true
+   },
+   {
+    "kind": "gap",
+    "px": 20
+   },
+   {
+    "kind": "cage",
+    "type": "sfp",
+    "n": 2
+   }
+  ]
+ },
+ "ports": {}
+}

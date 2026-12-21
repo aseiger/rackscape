@@ -1,0 +1,26 @@
+{
+ "name": "crs305-1g-4s",
+ "title": "MikroTik CRS305-1G-4S+IN",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 1,
+    "start": 1
+   },
+   {
+    "kind": "gap",
+    "px": 16
+   },
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 4
+   }
+  ]
+ },
+ "ports": {}
+}

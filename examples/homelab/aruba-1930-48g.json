@@ -1,0 +1,33 @@
+{
+ "name": "aruba-1930-48g",
+ "title": "Aruba Instant On 1930 48G 4SFP+",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 48,
+    "start": 1,
+    "cols": 24,
+    "top": 12,
+    "sides": [
+     "up",
+     "down"
+    ]
+   },
+   {
+    "kind": "gap",
+    "px": 26
+   },
+   {
+    "kind": "cage",
+    "type": "sfp",
+    "n": 4,
+    "vcenter": true
+   }
+  ]
+ },
+ "ports": {}
+}

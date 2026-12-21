@@ -1,0 +1,27 @@
+{
+ "name": "usw-lite-8-poE",
+ "title": "UniFi USW-Lite-8-PoE",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 8,
+    "start": 1,
+    "poe": true
+   },
+   {
+    "kind": "gap",
+    "px": 24
+   },
+   {
+    "kind": "cage",
+    "type": "sfp",
+    "n": 1
+   }
+  ]
+ },
+ "ports": {}
+}

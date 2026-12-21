@@ -1,0 +1,26 @@
+{
+ "name": "xgs1210-12",
+ "title": "Zyxel XGS1210-12 (8\u00d72.5G + 4GE + 2 SFP+)",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 12,
+    "start": 1
+   },
+   {
+    "kind": "gap",
+    "px": 20
+   },
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 2
+   }
+  ]
+ },
+ "ports": {}
+}

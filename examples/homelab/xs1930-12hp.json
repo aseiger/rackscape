@@ -1,0 +1,27 @@
+{
+ "name": "xs1930-12hp",
+ "title": "Zyxel XS1930-12HP (10G PoE)",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 12,
+    "start": 1,
+    "poe": true
+   },
+   {
+    "kind": "gap",
+    "px": 20
+   },
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 2
+   }
+  ]
+ },
+ "ports": {}
+}

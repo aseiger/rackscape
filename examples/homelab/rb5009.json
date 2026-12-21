@@ -1,0 +1,46 @@
+{
+ "name": "rb5009",
+ "title": "MikroTik RB5009UG+S+IN",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "block",
+    "label": "console",
+    "w": 34,
+    "h": 30
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "rj45",
+    "n": 7,
+    "start": 1
+   },
+   {
+    "kind": "gap",
+    "px": 16
+   },
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 1
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "block",
+    "label": "usb",
+    "w": 24,
+    "h": 16
+   }
+  ]
+ },
+ "ports": {}
+}

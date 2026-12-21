@@ -1,0 +1,41 @@
+{
+ "name": "sg3210xhp-m2",
+ "title": "TP-Link SG3210XHP-M2 (PoE++, 4\u00d7SFP+ 2\u00d72)",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "id": "b",
+    "n": 12,
+    "start": 1,
+    "poe": true,
+    "top": 12,
+    "side": "up"
+   },
+   {
+    "kind": "rj45",
+    "align_left": "b",
+    "n": 12,
+    "start": 13,
+    "poe": true,
+    "top": 60,
+    "side": "down"
+   },
+   {
+    "kind": "gap",
+    "px": 24
+   },
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 4,
+    "cols": 2,
+    "top": 12
+   }
+  ]
+ },
+ "ports": {}
+}

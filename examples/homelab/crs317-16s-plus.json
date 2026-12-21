@@ -1,0 +1,28 @@
+{
+ "name": "crs317-16s-plus",
+ "title": "MikroTik CRS317-1G-16S+RM",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 1,
+    "start": 1
+   },
+   {
+    "kind": "gap",
+    "px": 18
+   },
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 16,
+    "cols": 8,
+    "top": 12
+   }
+  ]
+ },
+ "ports": {}
+}

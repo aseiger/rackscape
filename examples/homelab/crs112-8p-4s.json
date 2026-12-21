@@ -1,0 +1,38 @@
+{
+ "name": "crs112-8p-4s",
+ "title": "MikroTik CRS112-8P-4S (LCD)",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "lcd",
+    "lines": [
+     "CRS112"
+    ],
+    "h": 50
+   },
+   {
+    "kind": "gap",
+    "px": 14
+   },
+   {
+    "kind": "rj45",
+    "n": 8,
+    "start": 1,
+    "poe": true
+   },
+   {
+    "kind": "gap",
+    "px": 20
+   },
+   {
+    "kind": "cage",
+    "type": "sfp",
+    "n": 4
+   }
+  ]
+ },
+ "ports": {}
+}

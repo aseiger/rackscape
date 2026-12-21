@@ -1,0 +1,37 @@
+{
+ "name": "tl-sg2210xmp-m2",
+ "title": "TP-Link SG2210XMP-M2 (2.5G PoE++)",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "block",
+    "label": "console",
+    "w": 34,
+    "h": 30
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "rj45",
+    "n": 8,
+    "start": 1,
+    "poe": true
+   },
+   {
+    "kind": "gap",
+    "px": 16
+   },
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 1
+   }
+  ]
+ },
+ "ports": {}
+}

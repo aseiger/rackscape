@@ -1,0 +1,27 @@
+{
+ "name": "gs728tpv3",
+ "title": "Netgear GS728TPv3 (PoE)",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 24,
+    "start": 1,
+    "poe": true
+   },
+   {
+    "kind": "gap",
+    "px": 24
+   },
+   {
+    "kind": "cage",
+    "type": "sfp",
+    "n": 4
+   }
+  ]
+ },
+ "ports": {}
+}
