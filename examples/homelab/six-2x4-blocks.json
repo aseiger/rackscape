@@ -1,6 +1,6 @@
 {
- "name": "four-2x8-blocks",
- "title": "Generic 64-port \u2014 four independent 2\u00d78 blocks",
+ "name": "six-2x4-blocks",
+ "title": "Generic 48-port \u2014 six independent 2\u00d74 blocks (2\u00d724 total)",
  "stamp": "layout only \u2014 no live state",
  "legend_vlans": {},
  "vlan_colors": {},
@@ -8,9 +8,9 @@
   "segments": [
    {
     "kind": "rj45",
-    "n": 16,
+    "n": 8,
     "start": 1,
-    "cols": 8,
+    "cols": 4,
     "top": 12,
     "sides": [
      "up",
@@ -19,13 +19,28 @@
    },
    {
     "kind": "gap",
-    "px": 34
+    "px": 30
    },
    {
     "kind": "rj45",
-    "n": 16,
+    "n": 8,
+    "start": 9,
+    "cols": 4,
+    "top": 12,
+    "sides": [
+     "up",
+     "down"
+    ]
+   },
+   {
+    "kind": "gap",
+    "px": 30
+   },
+   {
+    "kind": "rj45",
+    "n": 8,
     "start": 17,
-    "cols": 8,
+    "cols": 4,
     "top": 12,
     "sides": [
      "up",
@@ -34,13 +49,28 @@
    },
    {
     "kind": "gap",
-    "px": 34
+    "px": 30
    },
    {
     "kind": "rj45",
-    "n": 16,
+    "n": 8,
+    "start": 25,
+    "cols": 4,
+    "top": 12,
+    "sides": [
+     "up",
+     "down"
+    ]
+   },
+   {
+    "kind": "gap",
+    "px": 30
+   },
+   {
+    "kind": "rj45",
+    "n": 8,
     "start": 33,
-    "cols": 8,
+    "cols": 4,
     "top": 12,
     "sides": [
      "up",
@@ -49,13 +79,13 @@
    },
    {
     "kind": "gap",
-    "px": 34
+    "px": 30
    },
    {
     "kind": "rj45",
-    "n": 16,
-    "start": 49,
-    "cols": 8,
+    "n": 8,
+    "start": 41,
+    "cols": 4,
     "top": 12,
     "sides": [
      "up",
