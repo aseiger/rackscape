@@ -21,7 +21,7 @@ import xml.etree.ElementTree as ET
 from glob import glob
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from faceplate.render import GEO, band_span, draw_panel, measure, port, render, render_svg  # noqa: E402
+from rackscape.render import GEO, band_span, draw_panel, measure, port, render, render_svg  # noqa: E402
 
 TMP = os.path.join(os.path.dirname(__file__), '_out')
 os.makedirs(TMP, exist_ok=True)

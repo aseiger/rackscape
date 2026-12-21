@@ -1,7 +1,8 @@
-# faceplate-renderer
+# rackscape
 
-Draw **network gear faceplates** — switch front panels, bridge members, compute-tray
-gadgets — from plain **JSON specs**, into clean SVG (and PNG with headless Chrome).
+Draw the **faces of your rack** — switch front panels, bridge members, compute-tray gadgets —
+from plain **JSON specs**, into clean SVG (and PNG with headless Chrome). Every port in its real
+physical place, wired by lines to labelled device blocks.
 
 The renderer is deliberately *dumb*: it knows geometry and layout, nothing about
 SNMP, switches or your network. A separate builder script of yours turns real
@@ -9,7 +10,7 @@ evidence into a spec; the renderer turns any spec into a picture. Same JSON in �
 byte-identical SVG out, so diagrams are diffable artifacts.
 
 ```
-python3 -m faceplate examples/tor48.json --png
+python3 -m rackscape examples/tor48.json --png
 ```
 
 ![example](docs/demo.png)
