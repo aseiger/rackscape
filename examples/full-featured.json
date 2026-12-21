@@ -10,13 +10,6 @@
   "10": "#2aa198",
   "99": "#5c8a34"
  },
- "legend_extra": [
-  [
-   "#f3f7f3",
-   "#7aa87a",
-   "access via bridge-offset"
-  ]
- ],
  "panel": {
   "segments": [
    {
@@ -164,15 +157,15 @@
    "learned": true,
    "poe_on": false,
    "watts": null,
-   "vlan_label": "v10",
-   "vlan_color": "#2aa198",
+   "vlan_label": "v10 +v99",
+   "vlan_color": "#556",
    "block": {
-    "kind": "acc",
-    "tag": "via bp-offset",
+    "kind": "dev",
+    "tag": "lldp",
     "lines": [
      [
       "downstream-switch",
-      "unknown IPs"
+      "10.0.99.70"
      ]
     ]
    }

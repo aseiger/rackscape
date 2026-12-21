@@ -16,7 +16,7 @@ python3 -m rackscape examples/tor48.json --png
 ![full-featured demo](docs/img/full-featured.png)
 
 *A generic 24×GE PoE + 4×SFP switch spec exercising every annotation: link-state colors, PoE dots with
-watts, untagged/trunked VLAN labels, gold core uplink, no-MAC and bridge-offset access blocks, multi-device
+watts, untagged/trunked VLAN labels, gold core uplink, no-MAC block, multi-device
 ports, evidence tags, custom legend chips.*
 
 **🖼 Live gallery: 30+ real-world switch layouts at [aseiger.github.io/rackscape](https://aseiger.github.io/rackscape/)** — specs under `examples/homelab/`.
@@ -69,7 +69,7 @@ ports, evidence tags, custom legend chips.*
   "ports": {                            // keyed by the id the idfmt produces
     "ge1": {"up": true, "learned": true, "poe_on": true, "watts": 6.4,
             "vlan_label": "v10 +v99", "vlan_color": "#2aa198",
-            "block": {"kind": "dev",     // dev | core | nomac | acc
+            "block": {"kind": "dev",     // dev | core | nomac
                       "tag": "[src]",
                       "lines": [["host-a", "10.0.0.7"], ["host-b", "10.0.0.8"]]}}
   }

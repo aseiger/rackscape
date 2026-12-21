@@ -8,7 +8,7 @@ spec = {
   panel: { rows: 1|2, uplink: <pid>, segments: [...] }        # physical panel
      | { kind: "virtual", ports: [{name, lab, w, color, kind, gap}] }  # logical panel
   ports: { <pid>: {up, learned, poe_on, watts, vlan_label, vlan_color,
-                   block: {kind: dev|core|nomac|acc, lines: [[n,ips],...], tag}} }
+                   block: {kind: dev|core|nomac, lines: [[n,ips],...], tag}} }
 }
 Physical segment kinds: rj45 {n,start,idfmt,row,side}, sfp_row {n,start,idfmt,up,
 vcenter,label,side}, lcd, gap {px}.
@@ -207,8 +207,8 @@ def measure(lines):
 
 def draw_block(lines, bx, by, w, h, kind='dev', tag=''):
     fills = {'dev': ('#f7f9fc', '#8aa4c8'), 'core': ('#fff8e1', '#c9a227'),
-             'nomac': ('#fafafa', '#ccc'), 'acc': ('#f3f7f3', '#7aa87a')}
-    f, s = fills[kind]
+             'nomac': ('#fafafa', '#ccc')}
+    f, s = fills.get(kind, fills['dev'])
     parts = [f'<rect x="{bx:.0f}" y="{by:.0f}" width="{w}" height="{h}" rx="7" fill="{f}" stroke="{s}" stroke-width="1.3"/>']
     ty = 18
     for n, ips in lines:
@@ -293,7 +293,7 @@ def render_svg(spec, cells, chassis_w, chassis_h, y_base, drops, x_off=0):
             pid, ex, edge_y, side, kind, lines, tag, lbl = t
             w, h = dims[id(t)]
             bx = slots[idx]; cx = bx + w/2
-            col = {'core': '#c9a227', 'nomac': '#ccc', 'acc': '#7aa87a', 'dev': '#5b7fae'}[kind]
+            col = {'core': '#c9a227', 'nomac': '#ccc', 'dev': '#5b7fae'}.get(kind, '#5b7fae')
             by = block_y - h if side == 'up' else block_y
             ty = block_y
             s.append(f'<line x1="{ex}" y1="{edge_y}" x2="{cx:.0f}" y2="{ty:.0f}" stroke="{col}" stroke-width="{3 if kind=="core" else 1.8}" opacity="0.9"/>')

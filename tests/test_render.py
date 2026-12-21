@@ -166,8 +166,14 @@ class TestBlocks(unittest.TestCase):
         W, H = canvas(svg)
         self.assertGreater(H, 26 + 20 * 30)
 
+    def test_unknown_block_kind_falls_back_to_dev(self):
+        spec = base_spec([{'kind': 'rj45', 'n': 1, 'start': 1, 'idfmt': 'p{}', 'side': 'down'}],
+                         {'p1': mk_port(blk=dev(kind='whatever'))})
+        svg = render_str(spec)
+        self.assertIn('#8aa4c8', svg)
+
     def test_every_band_kind(self):
-        ports = {f'p{i}': mk_port(blk=dev(kind=k)) for i, k in enumerate(('dev', 'core', 'nomac', 'acc'))}
+        ports = {f'p{i}': mk_port(blk=dev(kind=k)) for i, k in enumerate(('dev', 'core', 'nomac'))}
         spec = base_spec([{'kind': 'rj45', 'n': 4, 'start': 0, 'idfmt': 'p{}', 'side': 'down'}], ports)
         render_str(spec)
 
