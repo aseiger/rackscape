@@ -120,6 +120,11 @@ MODELS = [
  # ---------------- four-row / unusual blocks ----------------
  ('two-row-col-order', 'Generic 24×GE — column-wise numbering (1↓2, then right)',
   [dict(kind='rj45', n=24, start=1, cols=12, top=12, sides=['up', 'down'], order='col')]),
+ ('four-2x8-blocks', 'Generic 64-port — four independent 2×8 blocks',
+  [dict(kind='rj45', n=16, start=1,  cols=8, top=12, sides=['up', 'down']), gap(34),
+   dict(kind='rj45', n=16, start=17, cols=8, top=12, sides=['up', 'down']), gap(34),
+   dict(kind='rj45', n=16, start=33, cols=8, top=12, sides=['up', 'down']), gap(34),
+   dict(kind='rj45', n=16, start=49, cols=8, top=12, sides=['up', 'down'])]),
  ('compact-48-4row', 'Generic 48×FE — 4 rows of 12 (compact 1U)',
   [dict(kind='rj45', n=48, start=1, cols=12, top=12, sides=['up', 'up', 'down', 'down'])]),
  ('c9500-style', 'Dense 48×SFP28 (2 rows) + 6×QSFP28 (3×2)',

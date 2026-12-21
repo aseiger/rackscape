@@ -1,0 +1,68 @@
+{
+ "name": "four-2x8-blocks",
+ "title": "Generic 64-port \u2014 four independent 2\u00d78 blocks",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 16,
+    "start": 1,
+    "cols": 8,
+    "top": 12,
+    "sides": [
+     "up",
+     "down"
+    ]
+   },
+   {
+    "kind": "gap",
+    "px": 34
+   },
+   {
+    "kind": "rj45",
+    "n": 16,
+    "start": 17,
+    "cols": 8,
+    "top": 12,
+    "sides": [
+     "up",
+     "down"
+    ]
+   },
+   {
+    "kind": "gap",
+    "px": 34
+   },
+   {
+    "kind": "rj45",
+    "n": 16,
+    "start": 33,
+    "cols": 8,
+    "top": 12,
+    "sides": [
+     "up",
+     "down"
+    ]
+   },
+   {
+    "kind": "gap",
+    "px": 34
+   },
+   {
+    "kind": "rj45",
+    "n": 16,
+    "start": 49,
+    "cols": 8,
+    "top": 12,
+    "sides": [
+     "up",
+     "down"
+    ]
+   }
+  ]
+ },
+ "ports": {}
+}
