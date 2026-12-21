@@ -1,0 +1,119 @@
+{
+ "name": "fg-100f-style",
+ "title": "Firewall panel: console/mgmt + paired GE groups + bypass + SFP+",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "block",
+    "label": "console",
+    "w": 34,
+    "h": 30
+   },
+   {
+    "kind": "gap",
+    "px": 8
+   },
+   {
+    "kind": "rj45",
+    "n": 1,
+    "start": 1
+   },
+   {
+    "kind": "gap",
+    "px": 16
+   },
+   {
+    "kind": "rj45",
+    "n": 2,
+    "start": 1
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "rj45",
+    "n": 2,
+    "start": 3
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "rj45",
+    "n": 2,
+    "start": 5
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "rj45",
+    "n": 2,
+    "start": 7
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "rj45",
+    "n": 2,
+    "start": 9
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "rj45",
+    "n": 2,
+    "start": 11
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "rj45",
+    "n": 2,
+    "start": 13
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "rj45",
+    "n": 2,
+    "start": 15
+   },
+   {
+    "kind": "gap",
+    "px": 18
+   },
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 2,
+    "start": 17
+   },
+   {
+    "kind": "gap",
+    "px": 12
+   },
+   {
+    "kind": "block",
+    "label": "bypass",
+    "w": 40,
+    "h": 26
+   }
+  ]
+ },
+ "ports": {}
+}

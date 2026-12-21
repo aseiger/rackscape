@@ -19,6 +19,20 @@ def gap(px):                   return dict(kind='gap', px=px)
 def lcd(lines, h=42):          return dict(kind='lcd', lines=lines, h=h)
 def block(label, w=30, h=24, **kw): return dict(kind='block', label=label, w=w, h=h, **kw)
 
+def combo_ports(n):
+    """n combo ports: RJ45 with its alternate SFP cage right beside it."""
+    segs = []
+    for i in range(1, n + 1):
+        segs += [rj(1, start=i), gap(2), cage(1, 'sfp', start=i), gap(10)]
+    return segs
+
+def paired(n_pairs):
+    """GE pairs with a small gap between groups, numbered sequentially."""
+    segs = []
+    for i in range(n_pairs):
+        segs += [rj(2, start=2 * i + 1), gap(10)]
+    return segs[:-1]
+
 # (id, name, segments)  — two-row banks use id/align_left; cages vcenter on 2-row panels
 MODELS = [
  # ---------------- Ubiquiti UniFi ----------------
@@ -103,6 +117,16 @@ MODELS = [
   [rj(24, poe=True), gap(24), cage(4, 'sfp')]),
  ('fs-s3900-24t4s', 'FS.com S3900-24T4S',
   [rj(24), gap(24), cage(4, 'sfp')]),
+ # ---------------- four-row / unusual blocks ----------------
+ ('compact-48-4row', 'Generic 48×FE — 4 rows of 12 (compact 1U)',
+  [dict(kind='rj45', n=48, start=1, cols=12, top=12, sides=['up', 'up', 'down', 'down'])]),
+ ('c9500-style', 'Dense 48×SFP28 (2 rows) + 6×QSFP28 (3×2)',
+  [cage(48, 'sfp+', cols=24, top=12), gap(26), cage(6, 'qsfp28', cols=3, top=12)]),
+ ('combo-8x25g', 'Combo box: 8×(RJ45 + SFP) pairs + 4×SFP28',
+  combo_ports(8) + [gap(16), cage(4, 'sfp+')]),
+ ('fg-100f-style', 'Firewall panel: console/mgmt + paired GE groups + bypass + SFP+',
+  [block('console', w=34, h=30), gap(8), rj(1), gap(16),
+   *paired(8), gap(18), cage(2, 'sfp+', start=17), gap(12), block('bypass', w=40, h=26)]),
 ]
 
 def spec_for(mid, name, segs):

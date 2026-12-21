@@ -1,0 +1,25 @@
+{
+ "name": "compact-48-4row",
+ "title": "Generic 48\u00d7FE \u2014 4 rows of 12 (compact 1U)",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 48,
+    "start": 1,
+    "cols": 12,
+    "top": 12,
+    "sides": [
+     "up",
+     "up",
+     "down",
+     "down"
+    ]
+   }
+  ]
+ },
+ "ports": {}
+}

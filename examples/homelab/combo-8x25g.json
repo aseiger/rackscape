@@ -1,0 +1,173 @@
+{
+ "name": "combo-8x25g",
+ "title": "Combo box: 8\u00d7(RJ45 + SFP) pairs + 4\u00d7SFP28",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 1,
+    "start": 1
+   },
+   {
+    "kind": "gap",
+    "px": 2
+   },
+   {
+    "kind": "cage",
+    "type": "sfp",
+    "n": 1,
+    "start": 1
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "rj45",
+    "n": 1,
+    "start": 2
+   },
+   {
+    "kind": "gap",
+    "px": 2
+   },
+   {
+    "kind": "cage",
+    "type": "sfp",
+    "n": 1,
+    "start": 2
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "rj45",
+    "n": 1,
+    "start": 3
+   },
+   {
+    "kind": "gap",
+    "px": 2
+   },
+   {
+    "kind": "cage",
+    "type": "sfp",
+    "n": 1,
+    "start": 3
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "rj45",
+    "n": 1,
+    "start": 4
+   },
+   {
+    "kind": "gap",
+    "px": 2
+   },
+   {
+    "kind": "cage",
+    "type": "sfp",
+    "n": 1,
+    "start": 4
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "rj45",
+    "n": 1,
+    "start": 5
+   },
+   {
+    "kind": "gap",
+    "px": 2
+   },
+   {
+    "kind": "cage",
+    "type": "sfp",
+    "n": 1,
+    "start": 5
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "rj45",
+    "n": 1,
+    "start": 6
+   },
+   {
+    "kind": "gap",
+    "px": 2
+   },
+   {
+    "kind": "cage",
+    "type": "sfp",
+    "n": 1,
+    "start": 6
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "rj45",
+    "n": 1,
+    "start": 7
+   },
+   {
+    "kind": "gap",
+    "px": 2
+   },
+   {
+    "kind": "cage",
+    "type": "sfp",
+    "n": 1,
+    "start": 7
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "rj45",
+    "n": 1,
+    "start": 8
+   },
+   {
+    "kind": "gap",
+    "px": 2
+   },
+   {
+    "kind": "cage",
+    "type": "sfp",
+    "n": 1,
+    "start": 8
+   },
+   {
+    "kind": "gap",
+    "px": 10
+   },
+   {
+    "kind": "gap",
+    "px": 16
+   },
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 4
+   }
+  ]
+ },
+ "ports": {}
+}

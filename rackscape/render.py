@@ -51,8 +51,10 @@ def _seg_bottom(seg, base_h):
         return seg.get('top', 12) + seg.get('h', 30) + 11
     if k == 'rj45':
         nr, _ = _grid(seg)
-        top = seg.get('top', 12)
         sides = seg.get('sides') or [seg.get('side', 'down')] * nr
+        top = seg.get('top', 12)
+        if sides[0] == 'up' and top < 26:
+            top = 26
         lab = 11 if 'down' in sides else 0
         return top + (nr - 1) * GEO['rj45']['row_pitch'] + GEO['rj45']['h'] + lab
     if k == 'cage':
@@ -109,7 +111,10 @@ def draw_panel(spec, y_base, x_off=0, S=1.0):
             sides = seg.get('sides') or [seg.get('side', 'down')] * nr
             x_line = x
             for gi in range(nr):
-                ry = y_base + (seg.get('top', 12) + gi * g['row_pitch']) * S
+                top_eff = seg.get('top', 12)
+                if sides[gi] == 'up' and top_eff < 26:
+                    top_eff = 26          # number above the port needs ~same margin as below
+                ry = y_base + (top_eff + gi * g['row_pitch']) * S
                 side = sides[gi]
                 xx = x_line
                 for ci in range(cols):

@@ -1,0 +1,30 @@
+{
+ "name": "c9500-style",
+ "title": "Dense 48\u00d7SFP28 (2 rows) + 6\u00d7QSFP28 (3\u00d72)",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 48,
+    "cols": 24,
+    "top": 12
+   },
+   {
+    "kind": "gap",
+    "px": 26
+   },
+   {
+    "kind": "cage",
+    "type": "qsfp28",
+    "n": 6,
+    "cols": 3,
+    "top": 12
+   }
+  ]
+ },
+ "ports": {}
+}
