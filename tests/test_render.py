@@ -413,6 +413,66 @@ class TestValidation(unittest.TestCase):
             os.chdir(old)
 
 
+class TestConnectorSlope(unittest.TestCase):
+    """No connector line may lean more than 60 degrees off vertical."""
+    import math as _m
+
+    def _angles(self, svg):
+        import xml.etree.ElementTree as _E
+        root = _E.fromstring(svg)
+        out = []
+        for el in root.iter():
+            if el.tag.endswith('line'):
+                x1, y1 = float(el.get('x1')), float(el.get('y1'))
+                x2, y2 = float(el.get('x2')), float(el.get('y2'))
+                dx, dy = abs(x2 - x1), abs(y2 - y1)
+                if dy == 0 and dx == 0:
+                    continue
+                out.append(self._m.degrees(self._m.atan2(dx, dy)))
+        self.assertTrue(out, 'expected connector lines')
+        return out
+
+    def _check(self, spec):
+        angs = self._angles(render_str(spec))
+        worst = max(angs)
+        self.assertLessEqual(worst, 60.5, f'connector leans {worst:.1f} deg off vertical')
+
+    def test_full_featured_example(self):
+        import json as _j
+        f = os.path.join(os.path.dirname(__file__), '..', 'examples', 'full-featured.json')
+        self._check(_j.load(open(f)))
+
+    def test_all_examples(self):
+        import json as _j
+        for f in sorted(glob(os.path.join(os.path.dirname(__file__), '..', 'examples', '*.json'))):
+            with self.subTest(example=os.path.basename(f)):
+                self._check(_j.load(open(f)))
+
+    def test_wide_band_two_ports(self):
+        ports = {f'p{i}': mk_port(blk=dev('a-very-long-hostname-number-' + str(i), '10.200.200.' + str(i)))
+                 for i in range(1, 3)}
+        self._check(base_spec([{'kind': 'rj45', 'n': 2, 'start': 1, 'idfmt': 'p{}', 'side': 'down'}], ports))
+
+    def test_one_sided_fan_out(self):
+        ports = {f'p{i}': mk_port(blk=dev(f'node-{i}', f'10.9.{i}.1')) for i in range(1, 13)}
+        self._check(base_spec([{'kind': 'rj45', 'n': 12, 'start': 1, 'idfmt': 'p{}', 'top': 12, 'side': 'up'}], ports))
+
+    def test_up_and_down_bands(self):
+        ports = {f'g{i}': mk_port(learned=i % 2 == 0,
+                                  blk=dev('hypervisor-server-' + str(i), f'10.50.{i}.1') if i % 2 == 0 else None)
+                 for i in range(1, 49)}
+        self._check(base_spec([{'kind': 'rj45', 'n': 48, 'start': 1, 'cols': 24, 'idfmt': 'g{}',
+                                'top': 12, 'sides': ['up', 'down']}], ports))
+
+    def test_virtual_panel(self):
+        spec = dict(name='v', title='virtual', panel=dict(kind='virtual', ports=[
+            dict(name='br0', lab='uplink', w=160, color='#c9a227', block_kind='core',
+                 lines=[['UPLINK eth0', 'to access switch']]),
+            dict(name='vm1 net0', lab='gw', w=150, color='#4a7ebb', block_kind='dev',
+                 lines=[['gateway-vm-long-name', '10.0.0.1']])]), ports={})
+        self._check(spec)
+
+
 class TestExamples(unittest.TestCase):
     def test_all_examples_render_and_parse(self):
         files = sorted(glob(os.path.join(os.path.dirname(__file__), '..', 'examples', '*.json')))

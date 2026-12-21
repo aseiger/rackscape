@@ -11,7 +11,8 @@
     "type": "sfp+",
     "n": 48,
     "cols": 24,
-    "top": 12
+    "top": 12,
+    "idfmt": "sfpp{}"
    },
    {
     "kind": "gap",
@@ -22,7 +23,8 @@
     "type": "qsfp28",
     "n": 6,
     "cols": 3,
-    "top": 12
+    "top": 12,
+    "idfmt": "qsfp28{}"
    }
   ]
  },

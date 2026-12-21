@@ -20,7 +20,8 @@
     "type": "sfp+",
     "n": 16,
     "cols": 8,
-    "top": 12
+    "top": 12,
+    "idfmt": "sfpp{}"
    }
   ]
  },

@@ -417,7 +417,33 @@ def build_drops(spec, anchors):
                           [tuple(l) for l in blk['lines']], blk.get('tag', ''), lbl))
     return drops
 
-def render_svg(spec, cells, chassis_w, chassis_h, y_base, drops, x_off=0):
+TAN60 = 1.7321          # max connector slope: lines stay within 60 deg of vertical
+SLACK = 8               # px extra separation so tests pass with margin
+
+
+def _band_slots(grp, dims, W):
+    """center-on-port packing with collision push, then band-centering; returns bx list."""
+    r = None; slots = []
+    for t in grp:
+        ex, w = t[1], dims[id(t)][0]
+        bx = ex - w/2 if r is None else max(ex - w/2, r + GAP)
+        slots.append(bx); r = bx + w
+    if slots:
+        bandw = r - slots[0]
+        c = (grp[0][1] + grp[-1][1]) / 2
+        target = max(30, min(c - bandw/2, W - bandw - 30))
+        shift = target - slots[0]
+        slots = [b + shift for b in slots]
+    return slots
+
+
+def _band_dx(grp, dims, W):
+    """worst horizontal travel any connector in this band must make."""
+    slots = _band_slots(grp, dims, W)
+    return max((abs(slots[i] + dims[id(t)][0]/2 - t[1]) for i, t in enumerate(grp)), default=0)
+
+
+def render_svg(spec, cells, chassis_w, chassis_h, y_base, drops, x_off=0, up_gap=26, dn_gap=None):
     stamp = spec.get('stamp') or (f'captured {spec["captured"]}' if spec.get('captured') else '')
     vlans = spec.get('legend_vlans', {}) or {}
     vcolors = spec.get('vlan_colors', {}) or {}
@@ -428,7 +454,9 @@ def render_svg(spec, cells, chassis_w, chassis_h, y_base, drops, x_off=0):
     for grp in (ups, downs):
         if grp:
             W = max(W, band_span(sorted((t[1], dims[id(t)][0]) for t in grp)))
-    dn_start = y_base + chassis_h + 14 + LANE*max(len(ups), len(downs)) + 12
+    if dn_gap is None:
+        dn_gap = 14 + LANE*max(len(ups), len(downs)) + 12
+    dn_start = y_base + chassis_h + dn_gap
     H = dn_start + max([dims[id(t)][1] for t in downs], default=0) + 50
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
          '<rect width="100%" height="100%" fill="white"/>',
@@ -450,21 +478,9 @@ def render_svg(spec, cells, chassis_w, chassis_h, y_base, drops, x_off=0):
                  for i, (v, n) in enumerate(vlans.items())),
          (f'<text x="{40+len(vlans)*132}" y="78" font-size="10" fill="#777">PVID plain · +trunked</text>' if vlans else ''),
          f'<rect x="{40+x_off}" y="{y_base}" width="{chassis_w}" height="{chassis_h}" rx="10" fill="#eceff1" stroke="#90a4ae" stroke-width="1.5"/>'] + cells
-    up_bottom = y_base - 26
-    for grp, block_y, lane_fn in (
-            (ups,   up_bottom, lambda i: y_base - 12 - i*LANE),
-            (downs, dn_start,  lambda i: y_base + chassis_h + 14 + i*LANE)):
-        r = None; slots = []
-        for t in grp:
-            ex, w = t[1], dims[id(t)][0]
-            bx = ex - w/2 if r is None else max(ex - w/2, r + GAP)
-            slots.append(bx); r = bx + w
-        if slots:
-            bandw = r - slots[0]
-            c = (grp[0][1] + grp[-1][1]) / 2
-            target = max(30, min(c - bandw/2, W - bandw - 30))
-            shift = target - slots[0]
-            slots = [b + shift for b in slots]
+    up_bottom = y_base - up_gap
+    for grp, block_y in ((ups, up_bottom), (downs, dn_start)):
+        slots = _band_slots(grp, dims, W)
         for idx, t in enumerate(grp):
             pid, ex, edge_y, side, kind, lines, tag, lbl = t
             w, h = dims[id(t)]
@@ -489,7 +505,11 @@ def render(spec, out=None):
                         + '\n  - '.join(errs))
     if spec['panel'].get('kind') == 'virtual':
         cells, cw, chh, drops = draw_virtual(spec)
-        svg = render_svg(spec, cells, cw, chh, 84, drops, 0)
+        V = sorted(drops, key=lambda t: t[1])
+        Wv = max(cw + 80, band_span(sorted((t[1], measure(t[5])[0]) for t in V))) if V else cw + 80
+        dimsV = {id(t): measure(t[5]) for t in V}
+        vgap = max(26, _band_dx(V, dimsV, Wv)/TAN60 + SLACK) if V else 26
+        svg = render_svg(spec, cells, cw, chh, 84, drops, 0, dn_gap=vgap)
     else:
         S = 1.0
         for _ in range(6):
@@ -505,14 +525,20 @@ def render(spec, out=None):
         tmp = build_drops(spec, px0)
         max_up_h = max([measure(t[5])[1] for t in tmp if t[3] == 'up'], default=0)
         n_up = sum(1 for t in tmp if t[3] == 'up')
-        y_base = PAD_TOP + (max_up_h + 18 + LANE*n_up + 14 if n_up else 0)
         span_up = band_span(sorted((px0[t[0]][0], measure(t[5])[0]) for t in tmp if t[3] == 'up'))
         span_dn = band_span(sorted((px0[t[0]][0], measure(t[5])[0]) for t in tmp if t[3] == 'down'))
         W = max(cw0 + 80, span_up, span_dn)
+        dimsT = {id(t): measure(t[5]) for t in tmp}
+        upsT = sorted([t for t in tmp if t[3] == 'up'], key=lambda t: t[1])
+        downsT = sorted([t for t in tmp if t[3] == 'down'], key=lambda t: t[1])
+        up_gap = max(26, _band_dx(upsT, dimsT, W)/TAN60 + SLACK) if upsT else 26
+        dn_gap = max(14 + LANE*max(len(upsT), len(downsT)) + 12,
+                     _band_dx(downsT, dimsT, W)/TAN60 + SLACK) if downsT else 26
+        y_base = PAD_TOP + (max_up_h + up_gap + LANE*n_up + 14 if n_up else 0)
         x_off = (W - cw0) / 2 - 40
         px, cells, cw, chh = draw_panel(spec, y_base, x_off, S)
         drops = build_drops(spec, px)
-        svg = render_svg(spec, cells, cw, chh, y_base, drops, x_off)
+        svg = render_svg(spec, cells, cw, chh, y_base, drops, x_off, up_gap, dn_gap)
     path = out or f'face-{spec["name"]}.svg'
     open(path, 'w').write(svg)
     return path

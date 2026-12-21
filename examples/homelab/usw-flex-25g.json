@@ -19,7 +19,8 @@
    {
     "kind": "cage",
     "type": "sfp+",
-    "n": 1
+    "n": 1,
+    "idfmt": "sfpp{}"
    }
   ]
  },

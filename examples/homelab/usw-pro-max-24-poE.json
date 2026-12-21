@@ -44,7 +44,8 @@
     "kind": "cage",
     "type": "sfp+",
     "n": 2,
-    "vcenter": true
+    "vcenter": true,
+    "idfmt": "sfpp{}"
    },
    {
     "kind": "gap",
@@ -54,7 +55,8 @@
     "kind": "cage",
     "type": "qsfp",
     "n": 1,
-    "vcenter": true
+    "vcenter": true,
+    "idfmt": "qsfp{}"
    }
   ]
  },

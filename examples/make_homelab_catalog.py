@@ -14,7 +14,10 @@ sys.path.insert(0, ROOT)
 from rackscape.render import render  # noqa: E402
 
 def rj(n, start=1, **kw):      return dict(kind='rj45', n=n, start=start, **kw)
-def cage(n, type='sfp+', **kw):return dict(kind='cage', type=type, n=n, **kw)
+def cage(n, type='sfp+', **kw):
+    # give cages their own id namespace so they never collide with copper port ids
+    kw.setdefault('idfmt', type.replace('+', 'p').replace('-', '_') + '{}')
+    return dict(kind='cage', type=type, n=n, **kw)
 def gap(px):                   return dict(kind='gap', px=px)
 def lcd(lines, h=42):          return dict(kind='lcd', lines=lines, h=h)
 def block(label, w=30, h=24, **kw): return dict(kind='block', label=label, w=w, h=h, **kw)
@@ -134,7 +137,7 @@ MODELS = [
  ('combo-8x25g', 'Combo box: 8×(RJ45 + SFP) pairs + 4×SFP28',
   combo_ports(8) + [gap(16), cage(4, 'sfp+')]),
  ('fg-100f-style', 'Firewall panel: console/mgmt + paired GE groups + bypass + SFP+',
-  [block('console', w=34, h=30), gap(8), rj(1), gap(16),
+  [block('console', w=34, h=30), gap(8), rj(1, idfmt='m{}'), gap(16),
    *paired(8), gap(18), cage(2, 'sfp+', start=17), gap(12), block('bypass', w=40, h=26)]),
 ]
 

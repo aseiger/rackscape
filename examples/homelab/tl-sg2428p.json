@@ -32,7 +32,8 @@
     "kind": "cage",
     "type": "sfp",
     "n": 4,
-    "vcenter": true
+    "vcenter": true,
+    "idfmt": "sfp{}"
    }
   ]
  },

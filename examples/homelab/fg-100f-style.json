@@ -19,7 +19,8 @@
    {
     "kind": "rj45",
     "n": 1,
-    "start": 1
+    "start": 1,
+    "idfmt": "m{}"
    },
    {
     "kind": "gap",
@@ -101,7 +102,8 @@
     "kind": "cage",
     "type": "sfp+",
     "n": 2,
-    "start": 17
+    "start": 17,
+    "idfmt": "sfpp{}"
    },
    {
     "kind": "gap",
