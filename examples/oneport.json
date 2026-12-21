@@ -1,0 +1,82 @@
+{
+ "name": "oneport",
+ "title": "Edge case: one port doing everything",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 1,
+    "start": 1,
+    "side": "down",
+    "poe": true
+   }
+  ],
+  "uplink": null
+ },
+ "ports": {
+  "1": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 25.5,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "12 devices",
+    "lines": [
+     [
+      "dev-1",
+      "10.8.8.1"
+     ],
+     [
+      "dev-2",
+      "10.8.8.2"
+     ],
+     [
+      "dev-3",
+      "10.8.8.3"
+     ],
+     [
+      "dev-4",
+      "10.8.8.4"
+     ],
+     [
+      "dev-5",
+      "10.8.8.5"
+     ],
+     [
+      "dev-6",
+      "10.8.8.6"
+     ],
+     [
+      "dev-7",
+      "10.8.8.7"
+     ],
+     [
+      "dev-8",
+      "10.8.8.8"
+     ],
+     [
+      "dev-9",
+      "10.8.8.9"
+     ],
+     [
+      "dev-10",
+      "10.8.8.10"
+     ],
+     [
+      "dev-11",
+      "10.8.8.11"
+     ],
+     [
+      "dev-12",
+      "10.8.8.12"
+     ]
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,342 @@
+#!/usr/bin/env python3
+"""Generic faceplate RENDERER. Knows nothing about evidence or switch models —
+it draws any spec dict (see build_face_spec.py for the schema).
+
+spec = {
+  name, title, captured,
+  legend_vlans: {"1": "LAN", ...}, vlan_colors: {"1": "#4a7ebb", ...},
+  panel: { rows: 1|2, uplink: <pid>, segments: [...] }        # physical panel
+     | { kind: "virtual", ports: [{name, lab, w, color, kind, gap}] }  # logical panel
+  ports: { <pid>: {up, learned, poe_on, watts, vlan_label, vlan_color,
+                   block: {kind: dev|core|nomac|acc, lines: [[n,ips],...], tag}} }
+}
+Physical segment kinds: rj45 {n,start,idfmt,row,side}, sfp_row {n,start,idfmt,up,
+vcenter,label,side}, lcd, gap {px}.
+"""
+import json, html, subprocess, re, glob, os
+
+def esc(s): return html.escape(str(s), quote=True)
+
+GAP = 30      # horizontal gap between block slots
+LANE = 3      # px between connector lanes
+PAD_TOP = 108 # space for title+legend above top blocks
+
+def port(spec, pid):
+    return spec.get('ports', {}).get(pid, {})
+
+# ---------------- connector geometry (natural units, scaled uniformly by S) ----------------
+GEO = {'rj45':   dict(w=44,  h=34, pitch=50,  row_pitch=48),
+       'sfp':    dict(w=58,  h=22, pitch=64),
+       'sfp+':   dict(w=58,  h=22, pitch=64),
+       'qsfp':   dict(w=96,  h=30, pitch=102),
+       'qsfp28': dict(w=96,  h=30, pitch=102),
+       'qsfp-dd':dict(w=100, h=34, pitch=106),
+       'osfp':   dict(w=78,  h=26, pitch=84)}
+
+def _grid(seg):
+    """rj45 segment -> (n_lines, cols). cols defaults to n (single line)."""
+    cols = seg.get('cols', seg['n'])
+    return -(-seg['n'] // cols), cols
+
+def _cage_size(seg):
+    g = GEO.get(seg.get('type', 'sfp'), GEO['sfp'])
+    return g['w'], g['h'], g['pitch']
+
+def _seg_bottom(seg, base_h):
+    """natural-space bottom extent of a segment (for chassis height + vcentering)"""
+    k = seg['kind']
+    if k == 'lcd':
+        return seg.get('top', 6) + seg.get('h', 42)
+    if k == 'block':
+        return seg.get('top', 12) + seg.get('h', 30) + 11
+    if k == 'rj45':
+        nr, _ = _grid(seg)
+        top = seg.get('top', 12)
+        sides = seg.get('sides') or [seg.get('side', 'down')] * nr
+        lab = 11 if 'down' in sides else 0
+        return top + (nr - 1) * GEO['rj45']['row_pitch'] + GEO['rj45']['h'] + lab
+    if k == 'cage':
+        w, h, pitch = _cage_size(seg)
+        cols = 1 if seg.get('orient') == 'col' else seg.get('cols', seg['n'])
+        nr = -(-seg['n'] // cols)
+        if seg.get('vcenter'): return base_h
+        return seg.get('top', 12 if seg.get('orient') == 'col' else 18) + nr * h + (nr - 1) * 22 + 13
+    return 0
+
+def draw_panel(spec, y_base, x_off=0, S=1.0):
+    """Uniform scale S of the whole physical panel graphic.
+    Segment kinds: rj45 {n,start,idfmt,cols,top,sides,side,poe,uplink,id,align_left},
+    cage {type:sfp|sfp+|qsfp|qsfp28|qsfp-dd|osfp, orient:row|col, n,start,idfmt,up,
+    vcenter,label,side}, lcd {lines,h,top}, block {w,h,label,fill,stroke,top}, gap {px}.
+    returns anchors {pid:(exit_x, top, bottom, side)}, cells, width, chassis_h"""
+    pan = spec['panel']; segs = pan['segments']
+    # pass A: content height from non-vcenter segments (for vcenter + chassis height)
+    base_h = 40
+    for seg in segs:
+        if not (seg.get('kind') == 'cage' and seg.get('vcenter')):
+            base_h = max(base_h, _seg_bottom(seg, base_h))
+    # pass B: draw left->right
+    cells, px, x = [], {}, 60 + x_off
+    right_edge = 40 + x_off
+    anchors_x = {}
+    for seg in segs:
+        k = seg['kind']
+        if k == 'gap':
+            x += seg['px'] * S; continue
+        if seg.get('align_left') in anchors_x:
+            x = anchors_x[seg['align_left']]
+        if seg.get('id'):
+            anchors_x[seg['id']] = x
+        if k == 'lcd':
+            h = seg.get('h', 42) * S
+            ly = y_base + seg.get('top', 6) * S
+            cells.append(f'<rect x="{x}" y="{ly}" width="{96*S}" height="{h}" rx="3" fill="#0d2b1c" stroke="#3a5f4b"/>')
+            for j, line in enumerate(seg.get('lines', [])):
+                cells.append(f'<text x="{x+8*S}" y="{ly+(14+j*14)*S}" font-size="{9*S}" fill="#7fd6a2" font-family="ui-monospace,Consolas,monospace">{esc(line)}</text>')
+            for i in range(min(4, int(seg.get('buttons', 4)))):
+                cells.append(f'<rect x="{x+8*S+i*16*S}" y="{ly+h-16*S}" width="{10*S}" height="{6*S}" rx="1" fill="#2c4a3a"/>')
+            right_edge = max(right_edge, x + 96*S); x += 96*S; continue
+        if k == 'block':
+            bw, bh = seg.get('w', 30)*S, seg.get('h', 30)*S
+            by = y_base + seg.get('top', 12)*S
+            cells.append(f'<rect x="{x}" y="{by}" width="{bw}" height="{bh}" rx="3" fill="{seg.get("fill","#f4f4f4")}" stroke="{seg.get("stroke","#999")}"/>')
+            if seg.get('label'):
+                cells.append(f'<text x="{x+bw/2}" y="{by+bh+11}" font-size="9" text-anchor="middle" fill="#555">{esc(seg["label"])}</text>')
+            right_edge = max(right_edge, x + bw); x += bw + seg.get('gap_after', 8)*S; continue
+        if k == 'rj45':
+            nr, cols = _grid(seg)
+            g = GEO['rj45']
+            sides = seg.get('sides') or [seg.get('side', 'down')] * nr
+            x_line = x
+            for gi in range(nr):
+                ry = y_base + (seg.get('top', 12) + gi * g['row_pitch']) * S
+                side = sides[gi]
+                xx = x_line
+                for ci in range(cols):
+                    idx = gi * cols + ci
+                    if idx >= seg['n']: break
+                    num = seg['start'] + idx
+                    pid = seg.get('idfmt', '{}').format(num)
+                    st = port(spec, pid)
+                    uplink = pid == pan.get('uplink') or seg.get('uplink')
+                    fill = '#fff3cd' if uplink else ('#e8f5e9' if st.get('up') and st.get('learned') else
+                           ('#f4faf4' if st.get('up') else '#fafafa'))
+                    stroke = '#c9a227' if uplink else ('#2e7d32' if st.get('up') else '#bbb')
+                    pw, ph = g['w']*S, g['h']*S
+                    po = xx + (g['pitch']*S - pw)/2
+                    cells.append(f'<rect x="{po}" y="{ry}" width="{pw}" height="{ph}" rx="{4*S}" fill="{fill}" stroke="{stroke}" stroke-width="1.6"/>')
+                    cells.append(f'<rect x="{po+9*S}" y="{ry+7*S}" width="{26*S}" height="{20*S}" rx="{2*S}" fill="#fff" stroke="{stroke}" stroke-width="0.8"/>')
+                    laby = ry - 5 if side == 'up' else ry + ph + 11
+                    cells.append(f'<text x="{po+pw/2}" y="{laby}" font-size="10" text-anchor="middle" fill="#333">{num}</text>')
+                    if st.get('vlan_label'):
+                        cells.append(f'<text x="{po+pw/2}" y="{ry+ph-5*S}" font-size="{max(7.5, 8.5*S)}" text-anchor="middle" fill="{st.get("vlan_color","#667")}">{esc(st["vlan_label"])}</text>')
+                    if st.get('poe_on'):
+                        r = max(6, 6*S)
+                        cells.append(f'<circle cx="{po+pw-4*S}" cy="{ry-3}" r="{r}" fill="#e07b00"/>'
+                                     f'<text x="{po+pw-4*S}" y="{ry}" font-size="{7.5*min(S,1.6)}" text-anchor="middle" fill="#fff">PoE</text>')
+                    px[pid] = (po + pw/2, ry, ry + ph, side)
+                    right_edge = max(right_edge, po + pw)
+                    xx += g['pitch'] * S
+            x = x_line + cols * g['pitch'] * S
+        if k == 'cage':
+            w0, h0, pitch0 = _cage_size(seg)
+            cols = 1 if seg.get('orient') == 'col' else seg.get('cols', seg['n'])
+            nr = -(-seg['n'] // cols)
+            grid_h = nr * h0 + (nr - 1) * 22
+            top0 = (base_h - grid_h) / 2 if seg.get('vcenter') else seg.get('top', 12 if cols == 1 else 18)
+            x_line = x
+            for i in range(seg['n']):
+                num = seg['start'] + i
+                pid = seg.get('idfmt', '{}').format(num)
+                st = port(spec, pid)
+                uplink = (i == seg.get('up', -1)) or pid == pan.get('uplink') or seg.get('uplink')
+                fill = '#fff3cd' if uplink else ('#e3f2fd' if st.get('up') else '#fafafa')
+                stroke = '#c9a227' if uplink else ('#1565c0' if st.get('up') else '#bbb')
+                gi, ci = divmod(i, cols)
+                sy = y_base + (top0 + gi * (h0 + 22)) * S
+                so = x_line + ci * pitch0 * S + (pitch0*S - w0*S)/2 + (3*S if cols == 1 else 0)
+                swd, shd = w0*S, h0*S
+                cells.append(f'<rect x="{so}" y="{sy}" width="{swd}" height="{shd}" rx="{3*S}" fill="{fill}" stroke="{stroke}" stroke-width="1.8"/>')
+                cells.append(f'<rect x="{so+6*S}" y="{sy+5*S}" width="{(w0-12)*S}" height="{max(10,(h0-10))*S}" rx="{1.5*S}" fill="#fff" stroke="{stroke}" stroke-width="0.8"/>')
+                lab = seg.get('label') if i == 0 and seg.get('label') else num
+                cells.append(f'<text x="{so+swd/2}" y="{sy+shd+max(10, 13*S)}" font-size="9.5" text-anchor="middle" fill="#333">{esc(lab)}</text>')
+                if st.get('vlan_label'):
+                    cells.append(f'<text x="{so+swd/2}" y="{sy+shd-4*S}" font-size="{max(7.5, 8.5*S)}" text-anchor="middle" fill="{st.get("vlan_color","#667")}">{esc(st["vlan_label"])}</text>')
+                px[pid] = (so + swd/2, sy, sy + shd, seg.get('side', 'down'))
+                right_edge = max(right_edge, so + swd)
+            x = x_line + cols * pitch0 * S
+    chassis_h = (base_h + 14) * S
+    return px, cells, right_edge + 20 - 40 - x_off, chassis_h
+
+def draw_virtual(spec, y_base=84):
+    """Logical panel: explicit port boxes laid out left-to-right."""
+    ports = spec['panel']['ports']
+    cells, drops, xs = [], [], []
+    x = 60
+    for p in ports:
+        xs.append(x); x += p.get('w', 150) + p.get('gap', 10)
+    cw = x - 32 + 40
+    for p, px_ in zip(ports, xs):
+        cx = px_ + p.get('w', 150)/2
+        col = p.get('color', '#5b7fae')
+        cells.append(f'<rect x="{px_}" y="{y_base+14}" width="{p.get("w",150)}" height="40" rx="6" fill="#fff" stroke="{col}" stroke-width="2"/>')
+        cells.append(f'<text x="{cx}" y="{y_base+31}" font-size="11" font-weight="600" text-anchor="middle" fill="#333">{esc(p["name"])}</text>')
+        cells.append(f'<text x="{cx}" y="{y_base+46}" font-size="9.5" text-anchor="middle" fill="{col}">{esc(p.get("lab",""))}</text>')
+        drops.append((p['name'], cx, y_base+54, 'down', p.get('block_kind', 'dev'),
+                      [tuple(l) for l in p['lines']], p.get('tag', ''), ''))
+    return cells, cw, 92, drops
+
+def measure(lines):
+    maxname = max((len(n) for n, _ in lines), default=8)
+    maxip = max((len(i) for _, i in lines), default=0)
+    return min(380, max(150, maxname*7.2 + 26, maxip*6.4 + 24)), 26 + len(lines)*30
+
+def draw_block(lines, bx, by, w, h, kind='dev', tag=''):
+    fills = {'dev': ('#f7f9fc', '#8aa4c8'), 'core': ('#fff8e1', '#c9a227'),
+             'nomac': ('#fafafa', '#ccc'), 'acc': ('#f3f7f3', '#7aa87a')}
+    f, s = fills[kind]
+    parts = [f'<rect x="{bx:.0f}" y="{by:.0f}" width="{w}" height="{h}" rx="7" fill="{f}" stroke="{s}" stroke-width="1.3"/>']
+    ty = 18
+    for n, ips in lines:
+        parts.append(f'<text x="{bx+12:.0f}" y="{by+ty:.0f}" font-size="12.5" font-weight="600" fill="#222">{esc(n)}</text>')
+        if ips:
+            parts.append(f'<text x="{bx+12:.0f}" y="{by+ty+13:.0f}" font-size="11" font-family="ui-monospace,Consolas,monospace" fill="#667">{esc(ips)}</text>')
+        ty += 30
+    if tag:
+        parts.append(f'<text x="{bx+w-10:.0f}" y="{by+h-8:.0f}" font-size="10" text-anchor="end" fill="#999">{esc(tag)}</text>')
+    return '\n'.join(parts)
+
+def band_span(items):
+    r, minb, maxr = None, None, None
+    for ex, w in items:
+        bx = ex - w/2 if r is None else max(ex - w/2, r + GAP)
+        if minb is None: minb = bx
+        r = bx + w; maxr = r
+    return (maxr - minb) + 60 if minb is not None else 0
+
+def build_drops(spec, anchors):
+    pan = spec['panel']; drops = []
+    for pid, (ex, top, bot, side) in anchors.items():
+        st = port(spec, pid)
+        if not st: continue
+        edge = bot if side == 'down' else top
+        lbl = f'{st["watts"]}W' if st.get('poe_on') and st.get('watts') else ''
+        blk = st.get('block')
+        if blk:
+            drops.append((pid, ex, edge, side, blk['kind'],
+                          [tuple(l) for l in blk['lines']], blk.get('tag', ''), lbl))
+    return drops
+
+def render_svg(spec, cells, chassis_w, chassis_h, y_base, drops, x_off=0):
+    stamp = spec.get('stamp') or (f'captured {spec["captured"]}' if spec.get('captured') else '')
+    vlans = spec.get('legend_vlans', {}) or {}
+    vcolors = spec.get('vlan_colors', {}) or {}
+    ups   = sorted([t for t in drops if t[3] == 'up'],   key=lambda t: t[1])
+    downs = sorted([t for t in drops if t[3] == 'down'], key=lambda t: t[1])
+    dims = {id(t): measure(t[5]) for t in drops}
+    W = chassis_w + 80
+    for grp in (ups, downs):
+        if grp:
+            W = max(W, band_span(sorted((t[1], dims[id(t)][0]) for t in grp)))
+    dn_start = y_base + chassis_h + 14 + LANE*max(len(ups), len(downs)) + 12
+    H = dn_start + max([dims[id(t)][1] for t in downs], default=0) + 50
+    s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
+         '<rect width="100%" height="100%" fill="white"/>',
+         '<style>text{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}</style>',
+         f'<text x="24" y="30" font-size="18" font-weight="700">{esc(spec.get("title",""))}</text>',
+         (f'<text x="{W-24}" y="30" font-size="11" text-anchor="end" fill="#888">{esc(stamp)}</text>'
+          if len(str(spec.get("title",""))) * 10.5 < W - len(stamp) * 7 - 60 else
+          f'<text x="{W-24}" y="{H-14}" font-size="11" text-anchor="end" fill="#888">{esc(stamp)}</text>'),
+         '<circle cx="52" cy="52" r="5" fill="#e07b00"/><text x="62" y="56" font-size="11" fill="#555">PoE (watts on line)</text>',
+         '<rect x="170" y="46" width="14" height="11" rx="2" fill="#e8f5e9" stroke="#2e7d32"/><text x="190" y="56" font-size="11" fill="#555">link up + MACs</text>',
+         '<rect x="292" y="46" width="14" height="11" rx="2" fill="#f4faf4" stroke="#2e7d32"/><text x="312" y="56" font-size="11" fill="#555">up, no MAC</text>',
+         '<rect x="392" y="46" width="14" height="11" rx="2" fill="#fafafa" stroke="#bbb"/><text x="412" y="56" font-size="11" fill="#555">down</text>',
+         '<rect x="462" y="46" width="14" height="11" rx="2" fill="#fff3cd" stroke="#c9a227"/><text x="482" y="56" font-size="11" fill="#555">uplink -> core</text>',
+         ''.join(f'<rect x="{600+i*150}" y="46" width="14" height="11" rx="2" fill="{fill}" stroke="{stroke}"/>'
+                 f'<text x="{620+i*150}" y="56" font-size="11" fill="#555">{esc(label)}</text>'
+                 for i, (fill, stroke, label) in enumerate(spec.get('legend_extra', []))),
+         ''.join(f'<rect x="{40+i*132}" y="70" width="11" height="9" rx="2" fill="{vcolors.get(str(v),"#888")}"/>'
+                 f'<text x="{56+i*132}" y="78" font-size="10" fill="#555">v{v} {esc(n)}</text>'
+                 for i, (v, n) in enumerate(vlans.items())),
+         f'<text x="{40+len(vlans)*132}" y="78" font-size="10" fill="#777">PVID plain · +trunked</text>',
+         f'<rect x="{40+x_off}" y="{y_base}" width="{chassis_w}" height="{chassis_h}" rx="10" fill="#eceff1" stroke="#90a4ae" stroke-width="1.5"/>'] + cells
+    up_bottom = y_base - 26
+    for grp, block_y, lane_fn in (
+            (ups,   up_bottom, lambda i: y_base - 12 - i*LANE),
+            (downs, dn_start,  lambda i: y_base + chassis_h + 14 + i*LANE)):
+        r = None; slots = []
+        for t in grp:
+            ex, w = t[1], dims[id(t)][0]
+            bx = ex - w/2 if r is None else max(ex - w/2, r + GAP)
+            slots.append(bx); r = bx + w
+        if slots:
+            bandw = r - slots[0]
+            c = (grp[0][1] + grp[-1][1]) / 2
+            target = max(30, min(c - bandw/2, W - bandw - 30))
+            shift = target - slots[0]
+            slots = [b + shift for b in slots]
+        for idx, t in enumerate(grp):
+            pid, ex, edge_y, side, kind, lines, tag, lbl = t
+            w, h = dims[id(t)]
+            bx = slots[idx]; cx = bx + w/2
+            col = {'core': '#c9a227', 'nomac': '#ccc', 'acc': '#7aa87a', 'dev': '#5b7fae'}[kind]
+            by = block_y - h if side == 'up' else block_y
+            ty = block_y
+            s.append(f'<line x1="{ex}" y1="{edge_y}" x2="{cx:.0f}" y2="{ty:.0f}" stroke="{col}" stroke-width="{3 if kind=="core" else 1.8}" opacity="0.9"/>')
+            s.append(f'<circle cx="{ex}" cy="{edge_y}" r="3" fill="{col}"/>')
+            if lbl:
+                s.append(f'<text x="{ex+8}" y="{edge_y + (-10 if side=="up" else 30):.0f}" font-size="10.5" font-weight="600" fill="#e07b00">{esc(lbl)}</text>')
+            s.append(draw_block(lines, bx, by, w, h, kind=kind, tag=tag))
+    s.append('</svg>')
+    return '\n'.join(s)
+
+def render(spec, out=None):
+    """spec dict -> face-<name>.svg. Returns svg path."""
+    if spec['panel'].get('kind') == 'virtual':
+        cells, cw, chh, drops = draw_virtual(spec)
+        svg = render_svg(spec, cells, cw, chh, 84, drops, 0)
+    else:
+        S = 1.0
+        for _ in range(6):
+            px0, _, _, _ = draw_panel(spec, 0, 0, S)
+            tmp = build_drops(spec, px0)
+            for side in ('up', 'down'):
+                grp = sorted((px0[t[0]][0], measure(t[5])[0]) for t in tmp if t[3] == side)
+                if len(grp) >= 2:
+                    need = band_span(grp) * spec['panel'].get('scale_to', 0.60)
+                    pspan = grp[-1][0] - grp[0][0] + grp[0][1]
+                    S = min(3.2, max(0.6, S * (need / pspan)))
+        px0, _, cw0, _ = draw_panel(spec, 0, 0, S)
+        tmp = build_drops(spec, px0)
+        max_up_h = max([measure(t[5])[1] for t in tmp if t[3] == 'up'], default=0)
+        n_up = sum(1 for t in tmp if t[3] == 'up')
+        y_base = PAD_TOP + (max_up_h + 18 + LANE*n_up + 14 if n_up else 0)
+        span_up = band_span(sorted((px0[t[0]][0], measure(t[5])[0]) for t in tmp if t[3] == 'up'))
+        span_dn = band_span(sorted((px0[t[0]][0], measure(t[5])[0]) for t in tmp if t[3] == 'down'))
+        W = max(cw0 + 80, span_up, span_dn)
+        x_off = (W - cw0) / 2 - 40
+        px, cells, cw, chh = draw_panel(spec, y_base, x_off, S)
+        drops = build_drops(spec, px)
+        svg = render_svg(spec, cells, cw, chh, y_base, drops, x_off)
+    path = out or f'face-{spec["name"]}.svg'
+    open(path, 'w').write(svg)
+    return path
+
+def to_png(base):
+    svg = open(base + '.svg').read(400)
+    w, h = map(lambda v: int(float(v)), re.search(r'width="([0-9.]+)" height="([0-9.]+)"', svg).groups())
+    subprocess.run(['google-chrome', '--headless', '--disable-gpu', '--hide-scrollbars',
+                    '--force-device-scale-factor=1.6', f'--window-size={w},{h}',
+                    f'--screenshot={base}.png',
+                    'file://' + os.path.join(os.getcwd(), base + '.svg')], capture_output=True)
+    print('rendered', base, f'{w}x{h}')
+
+if __name__ == '__main__':
+    import sys
+    files = sys.argv[1:] or sorted(glob.glob('specs/*.json'))
+    for f in files:
+        spec = json.load(open(f))
+        render(spec)
+        print('built face-' + spec['name'])
+    for f in files:
+        to_png('face-' + json.load(open(f))['name'])

@@ -1,0 +1,180 @@
+{
+ "name": "gadget",
+ "title": "Generic compute tray: console/USB/BMC + 8\u00d7GE + SFP mgmt",
+ "legend_vlans": {
+  "1": "LAN",
+  "10": "Servers",
+  "99": "Mgmt"
+ },
+ "vlan_colors": {
+  "1": "#4a7ebb",
+  "10": "#2aa198",
+  "99": "#5c8a34"
+ },
+ "panel": {
+  "segments": [
+   {
+    "kind": "block",
+    "w": 34,
+    "h": 30,
+    "label": "console",
+    "top": 16
+   },
+   {
+    "kind": "block",
+    "w": 26,
+    "h": 16,
+    "label": "usb",
+    "top": 16,
+    "fill": "#e8e0f0",
+    "stroke": "#8a6dbb"
+   },
+   {
+    "kind": "block",
+    "w": 30,
+    "h": 22,
+    "label": "bmc",
+    "top": 16,
+    "fill": "#dff0df",
+    "stroke": "#5c8a34"
+   },
+   {
+    "kind": "gap",
+    "px": 18
+   },
+   {
+    "kind": "rj45",
+    "n": 8,
+    "start": 1,
+    "side": "down"
+   },
+   {
+    "kind": "gap",
+    "px": 20
+   },
+   {
+    "kind": "cage",
+    "type": "sfp",
+    "n": 1,
+    "start": 0,
+    "label": "mgmt",
+    "side": "down"
+   }
+  ],
+  "uplink": "mgmt"
+ },
+ "ports": {
+  "1": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "lab-1",
+      "10.9.9.1"
+     ]
+    ]
+   }
+  },
+  "2": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "lab-2",
+      "10.9.9.2"
+     ]
+    ]
+   }
+  },
+  "3": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "lab-3",
+      "10.9.9.3"
+     ]
+    ]
+   }
+  },
+  "4": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "5": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "6": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "7": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "8": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "mgmt": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v99",
+   "vlan_color": "#5c8a34",
+   "block": {
+    "kind": "core",
+    "tag": "",
+    "lines": [
+     [
+      "BMC",
+      "OOB"
+     ]
+    ]
+   }
+  }
+ }
+}

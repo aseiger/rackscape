@@ -1,0 +1,108 @@
+{
+ "name": "home5",
+ "title": "Generic 4\u00d7GE + 1 uplink",
+ "legend_vlans": {
+  "1": "LAN",
+  "10": "Servers",
+  "99": "Mgmt"
+ },
+ "vlan_colors": {
+  "1": "#4a7ebb",
+  "10": "#2aa198",
+  "99": "#5c8a34"
+ },
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 4,
+    "start": 1,
+    "side": "down"
+   },
+   {
+    "kind": "gap",
+    "px": 20
+   },
+   {
+    "kind": "rj45",
+    "n": 1,
+    "start": 5,
+    "uplink": true,
+    "side": "down"
+   }
+  ],
+  "uplink": "5"
+ },
+ "ports": {
+  "1": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "device-1",
+      "10.0.0.11"
+     ]
+    ]
+   }
+  },
+  "2": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "device-2",
+      "10.0.0.12"
+     ]
+    ]
+   }
+  },
+  "3": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "4": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "5": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "all",
+   "vlan_color": "#8a6d1a",
+   "block": {
+    "kind": "core",
+    "tag": "",
+    "lines": [
+     [
+      "UPCORE",
+      "all VLANs"
+     ]
+    ]
+   }
+  }
+ }
+}

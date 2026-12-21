@@ -1,0 +1,105 @@
+# faceplate-renderer
+
+Draw **network gear faceplates** — switch front panels, bridge members, compute-tray
+gadgets — from plain **JSON specs**, into clean SVG (and PNG with headless Chrome).
+
+The renderer is deliberately *dumb*: it knows geometry and layout, nothing about
+SNMP, switches or your network. A separate builder script of yours turns real
+evidence into a spec; the renderer turns any spec into a picture. Same JSON in →
+byte-identical SVG out, so diagrams are diffable artifacts.
+
+```
+python3 -m faceplate examples/tor48.json --png
+```
+
+![example](docs/demo.png)
+
+## What it draws
+
+* **RJ45 banks** — any count, arranged as a single row or an *n×m grid* (`cols`),
+  with per-row cable direction (`side` / `sides`) so upper rows fan up and lower
+  rows fan down. PoE dots with watts on the connector lines.
+* **Cage arrays** — `sfp`, `sfp+`, `qsfp`, `qsfp28`, `qsfp-dd`, `osfp` (real relative
+  sizes), as a horizontal row, a vertical column (`orient: col`), or any
+  rows×cols grid; `vcenter` centres them on the panel.
+* **LCDs** with text lines, and **generic labelled blocks** (console, USB, BMC, PSU…).
+* **Virtual panels** — logical port boxes for VM bridges / container hosts.
+* **Device blocks** connected to every port: auto-sized, collision-pushed while
+  preserving port order, band-centred under their ports; upper bands share a bottom
+  edge and lower bands a top edge so connector lines never cross a neighbour box.
+* The whole panel is **uniformly scaled** (ports keep aspect ratio) until it spans
+  ~60 % of its widest device band, so connector lines come out near-vertical
+  (`panel.scale_to` tunes it).
+
+## Spec format (one JSON per panel)
+
+```jsonc
+{
+  "name": "tor48",                      // output: face-<name>.svg
+  "title": "Generic 48×GE + QSFP-DD column",
+  "captured": "2026-01-01",             // optional stamp; or set "stamp" verbatim
+  "legend_vlans": {"1": "LAN"},         // optional colour chips row
+  "vlan_colors":  {"1": "#4a7ebb"},
+  "legend_extra": [["#f3f7f3", "#7aa87a", "custom chip"]],   // extra legend swatches
+
+  "panel": {
+    "uplink": "qd1",                    // pid drawn gold
+    "segments": [                       // left -> right, as on the real front panel
+      {"kind": "lcd",   "lines": ["OS-48", "PoE 740W"], "h": 82},
+      {"kind": "gap",   "px": 16},
+      {"kind": "rj45",  "id": "bank", "n": 24, "start": 1, "cols": 24,
+       "idfmt": "ge{}", "top": 12, "side": "up", "poe": true},
+      {"kind": "rj45",  "align_left": "bank", "n": 24, "start": 25, "cols": 24,
+       "idfmt": "ge{}", "top": 60, "side": "down"},
+      {"kind": "gap",   "px": 30},
+      {"kind": "cage",  "type": "qsfp-dd", "orient": "col", "n": 2,
+       "idfmt": "qd{}", "vcenter": true, "side": "down"},
+      {"kind": "block", "w": 34, "h": 30, "label": "console"}
+    ]
+    // or:  {"kind": "virtual", "ports": [ {name, lab, w, gap, color, block_kind, lines, tag} ]}
+  },
+
+  "ports": {                            // keyed by the id the idfmt produces
+    "ge1": {"up": true, "learned": true, "poe_on": true, "watts": 6.4,
+            "vlan_label": "v10 +v99", "vlan_color": "#2aa198",
+            "block": {"kind": "dev",     // dev | core | nomac | acc
+                      "tag": "[src]",
+                      "lines": [["host-a", "10.0.0.7"], ["host-b", "10.0.0.8"]]}}
+  }
+}
+```
+
+Segment vocabulary: `rj45`, `cage`, `lcd`, `block`, `gap`.
+`idfmt` is a `str.format` pattern — use it to map panel positions onto whatever
+interface names your evidence uses. `id` + `align_left` stack a second bank under a
+previous one. Ports with no `block` draw without a device box; ports absent from
+`ports` render as "down".
+
+## Layout rules the engine guarantees (and tests assert)
+
+* deterministic output — same spec, identical bytes
+* well-formed SVG, positive canvas
+* nothing drawn outside the canvas, whatever the band widths
+* block widths clamped to 380 px; panel scale clamped to 0.6–3.2
+* every segment of `n` ports yields exactly `n` connector anchors
+
+## Tests
+
+```
+python3 -m unittest discover -s tests -v
+```
+
+The suite sweeps port counts (1–52), grid shapes, all cage types × orientations ×
+grids, every up/learned/PoE combination, missing/unknown fields, extreme long
+names, and renders every bundled example. Pure standard library; no network.
+
+## Requirements
+
+Python ≥ 3.8, nothing else. PNG rasterisation additionally uses headless Chrome
+or Chromium (`--png`).
+
+## Status / ideas
+
+v0.1 — engine + examples + tests extracted from a home-network audit pipeline.
+Planned: spec schema validation with helpful errors, rack elevations, VLAN-coloured
+connector lines, interactive HTML mode.

@@ -1,0 +1,369 @@
+{
+ "name": "cage32",
+ "title": "Generic all-cage: 24\u00d7SFP28 grid + 4\u00d7QSFP28 grid",
+ "legend_vlans": {
+  "1": "LAN",
+  "10": "Servers",
+  "99": "Mgmt"
+ },
+ "vlan_colors": {
+  "1": "#4a7ebb",
+  "10": "#2aa198",
+  "99": "#5c8a34"
+ },
+ "panel": {
+  "segments": [
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 24,
+    "start": 1,
+    "cols": 12,
+    "idfmt": "x{}",
+    "top": 12,
+    "side": "down"
+   },
+   {
+    "kind": "gap",
+    "px": 26
+   },
+   {
+    "kind": "cage",
+    "type": "qsfp28",
+    "n": 4,
+    "start": 1,
+    "cols": 2,
+    "idfmt": "q{}",
+    "top": 12,
+    "side": "down"
+   }
+  ],
+  "uplink": "q1"
+ },
+ "ports": {
+  "x1": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x2": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x3": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x4": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "server-nic-4",
+      "10.3.3.4"
+     ]
+    ]
+   }
+  },
+  "x5": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x6": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x7": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x8": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "server-nic-8",
+      "10.3.3.8"
+     ]
+    ]
+   }
+  },
+  "x9": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x10": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x11": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x12": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "server-nic-12",
+      "10.3.3.12"
+     ]
+    ]
+   }
+  },
+  "x13": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x14": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x15": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x16": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "server-nic-16",
+      "10.3.3.16"
+     ]
+    ]
+   }
+  },
+  "x17": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x18": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x19": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x20": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "server-nic-20",
+      "10.3.3.20"
+     ]
+    ]
+   }
+  },
+  "x21": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x22": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x23": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "x24": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "server-nic-24",
+      "10.3.3.24"
+     ]
+    ]
+   }
+  },
+  "q1": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "all",
+   "vlan_color": "#8a6d1a",
+   "block": {
+    "kind": "core",
+    "tag": "",
+    "lines": [
+     [
+      "core-1",
+      "100G"
+     ]
+    ]
+   }
+  },
+  "q2": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "all",
+   "vlan_color": "#8a6d1a",
+   "block": {
+    "kind": "core",
+    "tag": "",
+    "lines": [
+     [
+      "core-2",
+      "100G"
+     ]
+    ]
+   }
+  },
+  "q3": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10",
+   "vlan_color": "#2aa198",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "core-3",
+      "100G"
+     ]
+    ]
+   }
+  },
+  "q4": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10",
+   "vlan_color": "#2aa198",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "core-4",
+      "100G"
+     ]
+    ]
+   }
+  }
+ }
+}

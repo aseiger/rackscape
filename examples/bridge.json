@@ -1,0 +1,89 @@
+{
+ "name": "bridge",
+ "title": "Generic Linux bridge members (virtual panel)",
+ "legend_vlans": {
+  "1": "LAN",
+  "10": "Servers",
+  "99": "Mgmt"
+ },
+ "vlan_colors": {
+  "1": "#4a7ebb",
+  "10": "#2aa198",
+  "99": "#5c8a34"
+ },
+ "panel": {
+  "kind": "virtual",
+  "ports": [
+   {
+    "name": "br0",
+    "lab": "uplink",
+    "w": 160,
+    "gap": 24,
+    "color": "#c9a227",
+    "block_kind": "core",
+    "lines": [
+     [
+      "UPLINK eth0",
+      "\u2192 access switch"
+     ],
+     [
+      "all VLANs",
+      "trunk"
+     ]
+    ]
+   },
+   {
+    "name": "vm100 net0",
+    "lab": "gateway-vm",
+    "w": 150,
+    "color": "#4a7ebb",
+    "block_kind": "dev",
+    "lines": [
+     [
+      "gateway-vm",
+      "10.0.0.1"
+     ],
+     [
+      "vm 100 \u00b7 v1",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "ct201 net0",
+    "lab": "dns",
+    "w": 150,
+    "color": "#2aa198",
+    "block_kind": "dev",
+    "lines": [
+     [
+      "dns-ct",
+      "10.0.0.53"
+     ],
+     [
+      "ct 201 \u00b7 v1",
+      ""
+     ]
+    ]
+   },
+   {
+    "name": "ct202 net0",
+    "lab": "proxy",
+    "w": 150,
+    "color": "#8a6dbb",
+    "block_kind": "dev",
+    "lines": [
+     [
+      "proxy-ct",
+      "10.0.0.5"
+     ],
+     [
+      "ct 202 \u00b7 v10",
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ "ports": {}
+}

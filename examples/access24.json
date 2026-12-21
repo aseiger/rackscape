@@ -1,0 +1,391 @@
+{
+ "name": "access24",
+ "title": "Generic 24\u00d7GE PoE+ (2 rows) + 4\u00d7SFP",
+ "legend_vlans": {
+  "1": "LAN",
+  "10": "Servers",
+  "99": "Mgmt"
+ },
+ "vlan_colors": {
+  "1": "#4a7ebb",
+  "10": "#2aa198",
+  "99": "#5c8a34"
+ },
+ "panel": {
+  "segments": [
+   {
+    "kind": "lcd",
+    "lines": [
+     "OS-24P",
+     "PoE 370W"
+    ],
+    "h": 82
+   },
+   {
+    "kind": "gap",
+    "px": 16
+   },
+   {
+    "kind": "rj45",
+    "id": "bank",
+    "n": 12,
+    "start": 0,
+    "poe": true,
+    "idfmt": "ge0/{}",
+    "top": 12,
+    "side": "up"
+   },
+   {
+    "kind": "rj45",
+    "align_left": "bank",
+    "n": 12,
+    "start": 12,
+    "poe": true,
+    "idfmt": "ge0/{}",
+    "top": 60,
+    "side": "down"
+   },
+   {
+    "kind": "gap",
+    "px": 26
+   },
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 4,
+    "start": 0,
+    "idfmt": "sfp{}",
+    "up": 0,
+    "vcenter": true,
+    "side": "down"
+   }
+  ],
+  "uplink": "sfp0"
+ },
+ "ports": {
+  "ge0/0": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 2.0,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "dev-0",
+      "10.1.1.30"
+     ]
+    ]
+   }
+  },
+  "ge0/1": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": 2.1,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "ge0/2": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": 2.3,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "ge0/3": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": 2.4,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "dev-3",
+      "10.1.1.33"
+     ]
+    ]
+   }
+  },
+  "ge0/4": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": 2.6,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "ge0/5": {
+   "up": true,
+   "learned": false,
+   "poe_on": true,
+   "watts": 2.7,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "ge0/6": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": 2.9,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "dev-6",
+      "10.1.1.36"
+     ]
+    ]
+   }
+  },
+  "ge0/7": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": 3.0,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "ge0/8": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": 3.1,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "ge0/9": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": 3.3,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "dev-9",
+      "10.1.1.39"
+     ]
+    ]
+   }
+  },
+  "ge0/10": {
+   "up": true,
+   "learned": false,
+   "poe_on": true,
+   "watts": 3.4,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "ge0/11": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": 3.6,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "ge0/12": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": 3.7,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "dev-12",
+      "10.1.1.42"
+     ]
+    ]
+   }
+  },
+  "ge0/13": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": 3.9,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "ge0/14": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": 4.0,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "ge0/15": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 4.1,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "dev-15",
+      "10.1.1.45"
+     ]
+    ]
+   }
+  },
+  "ge0/16": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": 4.3,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "ge0/17": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": 4.4,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "ge0/18": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": 4.6,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "dev-18",
+      "10.1.1.48"
+     ]
+    ]
+   }
+  },
+  "ge0/19": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": 4.7,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "ge0/20": {
+   "up": true,
+   "learned": false,
+   "poe_on": true,
+   "watts": 4.9,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "ge0/21": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": 5.0,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "dev-21",
+      "10.1.1.51"
+     ]
+    ]
+   }
+  },
+  "ge0/22": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": 5.1,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "ge0/23": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": 5.3,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "sfp0": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "all",
+   "vlan_color": "#8a6d1a",
+   "block": {
+    "kind": "core",
+    "tag": "",
+    "lines": [
+     [
+      "SPINE",
+      "LACP"
+     ]
+    ]
+   }
+  },
+  "sfp1": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10",
+   "vlan_color": "#2aa198",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "peer-1",
+      "40G"
+     ]
+    ]
+   }
+  },
+  "sfp2": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10",
+   "vlan_color": "#2aa198"
+  },
+  "sfp3": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10",
+   "vlan_color": "#2aa198"
+  }
+ }
+}

@@ -1,0 +1,19 @@
+[project]
+name = "faceplate-renderer"
+version = "0.1.0"
+description = "Draw network gear faceplates from JSON specs into SVG. Pure stdlib, deterministic."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Alex Seiger" }]
+keywords = ["networking", "diagram", "faceplate", "svg", "switch"]
+
+[project.scripts]
+faceplate = "faceplate.__main__:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["faceplate"]

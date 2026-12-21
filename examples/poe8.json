@@ -1,0 +1,172 @@
+{
+ "name": "poe8",
+ "title": "Generic 8\u00d72.5G PoE+ + 10G SFP+",
+ "legend_vlans": {
+  "1": "LAN",
+  "10": "Servers",
+  "99": "Mgmt"
+ },
+ "vlan_colors": {
+  "1": "#4a7ebb",
+  "10": "#2aa198",
+  "99": "#5c8a34"
+ },
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 8,
+    "start": 1,
+    "poe": true,
+    "side": "down"
+   },
+   {
+    "kind": "gap",
+    "px": 30
+   },
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 1,
+    "start": 9,
+    "label": "9 (10G)",
+    "side": "down"
+   }
+  ],
+  "uplink": "9"
+ },
+ "ports": {
+  "1": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 6.4,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "ap-1",
+      "10.0.0.21"
+     ]
+    ]
+   }
+  },
+  "2": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": 11.8,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "ap-2",
+      "10.0.0.22"
+     ]
+    ]
+   }
+  },
+  "3": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": 11.8,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "ap-3",
+      "10.0.0.23"
+     ]
+    ]
+   }
+  },
+  "4": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 11.8,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "ap-4",
+      "10.0.0.24"
+     ]
+    ]
+   }
+  },
+  "5": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": 11.8,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "ap-5",
+      "10.0.0.25"
+     ]
+    ]
+   }
+  },
+  "6": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": 11.8,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "7": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": 11.8,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "8": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": 11.8,
+   "vlan_label": "v1",
+   "vlan_color": "#4a7ebb"
+  },
+  "9": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "all",
+   "vlan_color": "#8a6d1a",
+   "block": {
+    "kind": "core",
+    "tag": "",
+    "lines": [
+     [
+      "SPINE",
+      "trunk"
+     ]
+    ]
+   }
+  }
+ }
+}
