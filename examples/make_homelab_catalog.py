@@ -118,6 +118,8 @@ MODELS = [
  ('fs-s3900-24t4s', 'FS.com S3900-24T4S',
   [rj(24), gap(24), cage(4, 'sfp')]),
  # ---------------- four-row / unusual blocks ----------------
+ ('two-row-col-order', 'Generic 24×GE — column-wise numbering (1↓2, then right)',
+  [dict(kind='rj45', n=24, start=1, cols=12, top=12, sides=['up', 'down'], order='col')]),
  ('compact-48-4row', 'Generic 48×FE — 4 rows of 12 (compact 1U)',
   [dict(kind='rj45', n=48, start=1, cols=12, top=12, sides=['up', 'up', 'down', 'down'])]),
  ('c9500-style', 'Dense 48×SFP28 (2 rows) + 6×QSFP28 (3×2)',

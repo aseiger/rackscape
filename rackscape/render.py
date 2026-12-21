@@ -118,7 +118,7 @@ def draw_panel(spec, y_base, x_off=0, S=1.0):
                 side = sides[gi]
                 xx = x_line
                 for ci in range(cols):
-                    idx = gi * cols + ci
+                    idx = (ci * nr + gi) if seg.get('order') == 'col' else (gi * cols + ci)
                     if idx >= seg['n']: break
                     num = seg.get('start', 1) + idx
                     pid = seg.get('idfmt', '{}').format(num)
@@ -150,14 +150,23 @@ def draw_panel(spec, y_base, x_off=0, S=1.0):
             grid_h = nr * h0 + (nr - 1) * 22
             top0 = (base_h - grid_h) / 2 if seg.get('vcenter') else seg.get('top', 12 if cols == 1 else 18)
             x_line = x
-            for i in range(seg['n']):
+            order = seg.get('order', 'row')
+            seq = list(range(seg['n'])) if order != 'col' else \
+                  [ci * nr + gi for gi in range(nr) for ci in range(cols)]
+            positions = {}
+            for gi in range(nr):
+                for ci in range(cols):
+                    idx = (ci * nr + gi) if order == 'col' else (gi * cols + ci)
+                    if idx < seg['n']:
+                        positions[idx] = (gi, ci)
+            for i in seq:
                 num = seg.get('start', 1) + i
                 pid = seg.get('idfmt', '{}').format(num)
                 st = port(spec, pid)
                 uplink = (i == seg.get('up', -1)) or pid == pan.get('uplink') or seg.get('uplink')
                 fill = '#fff3cd' if uplink else ('#e3f2fd' if st.get('up') else '#fafafa')
                 stroke = '#c9a227' if uplink else ('#1565c0' if st.get('up') else '#bbb')
-                gi, ci = divmod(i, cols)
+                gi, ci = positions[i]
                 sy = y_base + (top0 + gi * (h0 + 22)) * S
                 so = x_line + ci * pitch0 * S + (pitch0*S - w0*S)/2 + (3*S if cols == 1 else 0)
                 swd, shd = w0*S, h0*S

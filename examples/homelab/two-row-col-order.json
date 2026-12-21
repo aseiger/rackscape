@@ -1,0 +1,24 @@
+{
+ "name": "two-row-col-order",
+ "title": "Generic 24\u00d7GE \u2014 column-wise numbering (1\u21932, then right)",
+ "stamp": "layout only \u2014 no live state",
+ "legend_vlans": {},
+ "vlan_colors": {},
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "n": 24,
+    "start": 1,
+    "cols": 12,
+    "top": 12,
+    "sides": [
+     "up",
+     "down"
+    ],
+    "order": "col"
+   }
+  ]
+ },
+ "ports": {}
+}

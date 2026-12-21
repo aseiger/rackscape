@@ -253,6 +253,37 @@ class TestSegmentsMisc(unittest.TestCase):
         render_str(spec)
 
 
+class TestNumberingOrder(unittest.TestCase):
+    def test_column_major_rj45(self):
+        spec = base_spec([{'kind': 'rj45', 'n': 6, 'start': 1, 'cols': 3, 'top': 12,
+                           'side': 'down', 'order': 'col'}], {})
+        px, _, _, _ = draw_panel(spec, 0, 0, 1.0)
+        self.assertEqual(px['1'][0], px['2'][0])          # 1 above 2
+        self.assertLess(px['1'][0], px['3'][0])           # then step right
+        self.assertEqual(px['3'][0], px['4'][0])
+        self.assertLess(px['1'][1], px['2'][1])
+
+    def test_column_major_cage_grid(self):
+        spec = base_spec([{'kind': 'cage', 'type': 'sfp+', 'n': 4, 'start': 1, 'cols': 2,
+                           'idfmt': 'c{}', 'side': 'down', 'order': 'col'}], {})
+        px, _, _, _ = draw_panel(spec, 0, 0, 1.0)
+        self.assertEqual(px['c1'][0], px['c2'][0])
+        self.assertLess(px['c1'][1], px['c2'][1])
+
+    def test_row_major_default_unchanged(self):
+        spec = base_spec([{'kind': 'rj45', 'n': 6, 'start': 1, 'cols': 3, 'top': 12, 'side': 'down'}], {})
+        px, _, _, _ = draw_panel(spec, 0, 0, 1.0)
+        self.assertEqual(px['1'][0], px['4'][0])          # 1 above 4 in row-major
+
+    def test_col_order_odd_counts(self):
+        for n, cols in ((5, 2), (7, 3), (23, 12)):
+            with self.subTest(n=n, cols=cols):
+                spec = base_spec([{'kind': 'rj45', 'n': n, 'start': 1, 'cols': cols,
+                                   'top': 12, 'side': 'down', 'order': 'col'}], {})
+                px, _, _, _ = draw_panel(spec, 0, 0, 1.0)
+                self.assertEqual(len(px), n)
+
+
 class TestVirtualPanel(unittest.TestCase):
     def test_virtual(self):
         spec = dict(name='v', title='virtual', panel=dict(kind='virtual', ports=[
