@@ -53,9 +53,9 @@ def _seg_bottom(seg, base_h):
         nr, _ = _grid(seg)
         sides = seg.get('sides') or [seg.get('side', 'down')] * nr
         top = seg.get('top', 12)
-        if sides[0] == 'up' and top < 32:
-            top = 32
-        lab = 11 if 'down' in sides else 0
+        if sides[0] == 'up' and top < 30:
+            top = 30
+        lab = 15 if 'down' in sides else 0
         return top + (nr - 1) * GEO['rj45']['row_pitch'] + GEO['rj45']['h'] + lab
     if k == 'cage':
         w, h, pitch = _cage_size(seg)
@@ -112,8 +112,8 @@ def draw_panel(spec, y_base, x_off=0, S=1.0):
             x_line = x
             for gi in range(nr):
                 top_eff = seg.get('top', 12)
-                if sides[gi] == 'up' and top_eff < 32:
-                    top_eff = 32          # glyph tops need clear visual margin from the outline
+                if sides[gi] == 'up' and top_eff < 30:
+                    top_eff = 30          # outline->glyph-top == bottom outline margin
                 ry = y_base + (top_eff + gi * g['row_pitch']) * S
                 side = sides[gi]
                 xx = x_line
@@ -131,7 +131,7 @@ def draw_panel(spec, y_base, x_off=0, S=1.0):
                     po = xx + (g['pitch']*S - pw)/2
                     cells.append(f'<rect x="{po}" y="{ry}" width="{pw}" height="{ph}" rx="{4*S}" fill="{fill}" stroke="{stroke}" stroke-width="1.6"/>')
                     cells.append(f'<rect x="{po+9*S}" y="{ry+7*S}" width="{26*S}" height="{20*S}" rx="{2*S}" fill="#fff" stroke="{stroke}" stroke-width="0.8"/>')
-                    laby = ry - max(6, 7*S) if side == 'up' else ry + ph + 11
+                    laby = ry - max(7, 8*S) if side == 'up' else ry + ph + max(12, 15*S)
                     cells.append(f'<text x="{po+pw/2}" y="{laby}" font-size="10" text-anchor="middle" fill="#333">{num}</text>')
                     if st.get('vlan_label'):
                         cells.append(f'<text x="{po+pw/2}" y="{ry+ph-5*S}" font-size="{max(7.5, 8.5*S)}" text-anchor="middle" fill="{st.get("vlan_color","#667")}">{esc(st["vlan_label"])}</text>')
