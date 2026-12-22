@@ -481,6 +481,21 @@ class TestRowClearance(unittest.TestCase):
         self.assertGreaterEqual(d[1], (30 + 34 + 14) - 40)
 
 
+    def test_single_grid_rows_never_overlap(self):
+        # clamp must shift the WHOLE segment: row2 of an up/down grid stays
+        # 14 units below row1's bottom, not at base+pitch under a clamped row1
+        from rackscape.render import draw_panel
+        spec = {'name': 'g', 'title': 'g',
+                'panel': {'segments': [{'kind': 'rj45', 'n': 24, 'cols': 12, 'start': 1,
+                                        'top': 12, 'sides': ['up', 'down']}]},
+                'ports': {}}
+        px, cells, cw, ch = draw_panel(spec, 0, 0, 1.0)
+        tops = sorted({round(v[1]) for v in px.values()})
+        bots = sorted({round(v[2]) for v in px.values()})
+        self.assertEqual(tops[0], 30)                      # up row clamped
+        self.assertGreaterEqual(tops[1], bots[0] + 14)     # lower row clear
+
+
 class TestConnectorSlope(unittest.TestCase):
     """No connector line may lean more than 60 degrees off vertical."""
     import math as _m

@@ -242,6 +242,16 @@ def _cage_size(seg):
     g = GEO.get(seg.get('type', 'sfp'), GEO['sfp'])
     return g['w'], g['h'], g['pitch']
 
+def _rj_shift(seg):
+    """Downward shift (natural units) so EVERY 'up' row in the segment keeps its
+    >=30 label clearance — and the rows below move with it, preserving pitch."""
+    nr, _ = _grid(seg)
+    sides = seg.get('sides') or [seg.get('side', 'down')] * nr
+    top = seg.get('top', 12)
+    rp = GEO['rj45']['row_pitch']
+    need = [30 - (top + gi * rp) for gi in range(nr) if sides[gi] == 'up']
+    return max(need) if need else 0
+
 def _seg_bottom(seg, base_h, delta=0):
     """natural-space bottom extent of a segment (for chassis height + vcentering)"""
     k = seg['kind']
@@ -252,7 +262,7 @@ def _seg_bottom(seg, base_h, delta=0):
     if k == 'rj45':
         nr, _ = _grid(seg)
         sides = seg.get('sides') or [seg.get('side', 'down')] * nr
-        top = max(seg.get('top', 12), 30 if sides[0] == 'up' else 0) + delta
+        top = seg.get('top', 12) + _rj_shift(seg) + delta
         lab = 15 if 'down' in sides else 0
         return top + (nr - 1) * GEO['rj45']['row_pitch'] + GEO['rj45']['h'] + lab
     if k == 'cage':
@@ -285,8 +295,9 @@ def _resolve_tops(segs):
             sides = seg.get('sides') or [seg.get('side', 'down')] * nr
             g = GEO['rj45']
             w = cols * g['pitch']
+            t0 = seg.get('top', 12) + _rj_shift(seg)
             for gi in range(nr):
-                t = max(seg.get('top', 12), 30 if sides[gi] == 'up' else 0) + gi * g['row_pitch']
+                t = t0 + gi * g['row_pitch']
                 rects.append((t, t + g['h']))
         elif k == 'cage':
             w0, h0, pitch0 = _cage_size(seg)
@@ -364,11 +375,9 @@ def draw_panel(spec, y_base, x_off=0, S=1.0):
             g = GEO['rj45']
             sides = seg.get('sides') or [seg.get('side', 'down')] * nr
             x_line = x
+            top_base = seg.get('top', 12) + _rj_shift(seg)
             for gi in range(nr):
-                top_eff = seg.get('top', 12)
-                if sides[gi] == 'up' and top_eff < 30:
-                    top_eff = 30          # outline->glyph-top == bottom outline margin
-                ry = y_base + (top_eff + di + gi * g['row_pitch']) * S
+                ry = y_base + (top_base + di + gi * g['row_pitch']) * S
                 side = sides[gi]
                 xx = x_line
                 for ci in range(cols):
