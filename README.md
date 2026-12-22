@@ -35,9 +35,11 @@ ports, evidence tags, custom legend chips.*
   preserving port order, band-centred under their ports; upper bands share a bottom
   edge and lower bands a top edge so connector lines never cross a neighbour box.
 * **Connector slope cap** — lines never lean more than `panel.max_angle` degrees off
-  vertical (default **70**); bands are automatically pushed farther from the chassis so
+  vertical (default **80**); bands are automatically pushed farther from the chassis so
   that holds. Lower it (e.g. 45) for straighter, taller layouts; raise it toward 80 to
-  pack things tighter.
+  pack things tighter. See the trade-off at three settings (same panel):
+
+  ![max_angle comparison](docs/angle-comparison.png)
 
 * The whole panel is **uniformly scaled** (ports keep aspect ratio) until it spans
   ~60 % of its widest device band, so connector lines come out near-vertical

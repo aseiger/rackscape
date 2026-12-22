@@ -417,7 +417,7 @@ def build_drops(spec, anchors):
                           [tuple(l) for l in blk['lines']], blk.get('tag', ''), lbl))
     return drops
 
-MAX_ANGLE = 70          # default: connectors stay within this many deg of vertical
+MAX_ANGLE = 80          # default: connectors stay within this many deg of vertical
                         # (spec can override via panel.max_angle; lower = steeper/straighter lines)
 SLACK = 8               # px extra separation so tests pass with margin
 

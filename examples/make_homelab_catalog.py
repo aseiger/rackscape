@@ -190,6 +190,9 @@ def main():
             'any vendor. Specs live in <code>examples/homelab/</code>.</p></header><main>']
     for mid, name in cards:
         html.append(f'<div class="c"><h3>{name}</h3><img src="img/{mid}.png" loading="lazy" alt="{name}"></div>')
+    html.append('<div class="c" style="grid-column:1/-1"><h3>The max_angle knob — same panel at 45°, 60° and 70° '
+                '(default is now 80, even tighter than the bottom row)</h3>'
+                '<img src="angle-comparison.png" loading="lazy" alt="max_angle comparison"></div>')
     html.append('</main></body></html>')
     open(os.path.join(ROOT, 'docs', 'index.html'), 'w').write('\n'.join(html))
     print('catalog:', len(cards), 'models -> docs/index.html')
