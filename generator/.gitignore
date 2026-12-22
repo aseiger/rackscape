@@ -1,0 +1,6 @@
+raw/
+specs/
+inventory.json
+*.cookies
+__pycache__/
+*.pyc
