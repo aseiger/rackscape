@@ -1,0 +1,82 @@
+{
+ "captured": "auto",
+ "hosts_file": "hosts.json",
+ "raw_dir": "raw",
+ "out_dir": "specs",
+ "vlan_names": {"1": "default", "10": "users", "20": "iot", "99": "mgmt"},
+ "vlan_colors": {"1": "#4a7ebb", "10": "#2aa198", "20": "#b58900", "99": "#8a6dbb"},
+ "devices": [
+  {
+   "name": "tor-snmp",
+   "title": "tor-snmp — example SNMP switch · 8×GE PoE + 1×SFP+ uplink · 192.0.2.10",
+   "driver": "snmp",
+   "ip": "192.0.2.10",
+   "community_env": "RSGEN_TOR_SNMP_RO",
+   "uplink": "ge9",
+   "segments": [
+    {"kind": "rj45", "n": 8, "start": 1, "poe": true, "side": "down", "idfmt": "ge{}"},
+    {"kind": "gap", "px": 30},
+    {"kind": "cage", "type": "sfp+", "n": 1, "start": 9, "idfmt": "ge{}", "side": "down"}
+   ]
+  },
+  {
+   "name": "tor-web",
+   "title": "tor-web — example HTML-firmware switch · 6×GE PoE + uplink · 192.0.2.11",
+   "driver": "web",
+   "ip": "192.0.2.11",
+   "auth": {"style": "md5-cat", "user": "admin", "cookie_name": "admin",
+            "password_env": "RSGEN_TOR_WEB_PW"},
+   "uplink": "7",
+   "core_note": "all VLANs — see core faceplate",
+   "segments": [
+    {"kind": "rj45", "n": 6, "start": 1, "poe": true, "side": "down"},
+    {"kind": "gap", "px": 14},
+    {"kind": "rj45", "n": 1, "start": 7, "uplink": true, "side": "down"}
+   ]
+  },
+  {
+   "name": "tor-v3",
+   "title": "tor-v3 — example SNMPv3 authNoPriv device (UNTESTED against hardware) · 192.0.2.12",
+   "driver": "snmp",
+   "version": 3,
+   "ip": "192.0.2.12",
+   "user_env": "RSGEN_TOR_V3_USER",
+   "auth_proto": "sha",
+   "auth_key_env": "RSGEN_TOR_V3_KEY",
+   "poe_mibs": "power-ethernet",
+   "segments": [
+    {"kind": "rj45", "n": 4, "start": 1, "poe": true, "side": "down", "idfmt": "ge{}"}
+   ]
+  },
+  {
+   "name": "ap-controller",
+   "title": "ap-controller — example JSON-API device (plumbing tested; no real platform yet) · 192.0.2.13",
+   "driver": "api",
+   "ip": "192.0.2.13",
+   "api": {
+    "base": "http://192.0.2.13:8080",
+    "path": "/api/v1/ports",
+    "token_env": "RSGEN_AP_TOKEN",
+    "ports_path": "data.ports",
+    "fields": {"id": "name", "up": "link.up", "vlans": "vlans",
+               "macs": "clients[].mac", "untagged": "nativeVlan",
+               "poe": "poe.enabled", "watts": "poe.watts"}
+   },
+   "segments": [
+    {"kind": "rj45", "n": 4, "start": 1, "side": "down", "idfmt": "p{}"}
+   ]
+  },
+  {
+   "name": "host-virtual",
+   "driver": "python",
+   "builder": "builders/virtual_bridge.py",
+   "title": "host-virtual — example virtual panel: bridge uplink + member VMs",
+   "uplink_name": "br0",
+   "members": [
+    {"name": "vm-web",   "ips": ["192.0.2.30"],      "vlan": 10},
+    {"name": "vm-mqtt",  "ips": ["192.0.2.31"],      "vlan": 10},
+    {"name": "lxc-cam",  "ips": ["192.0.2.40", "192.0.2.41"], "vlan": 20}
+   ]
+  }
+ ]
+}
