@@ -242,13 +242,19 @@ def _cage_size(seg):
     g = GEO.get(seg.get('type', 'sfp'), GEO['sfp'])
     return g['w'], g['h'], g['pitch']
 
+def _row_pitch(seg):
+    """Vertical pitch between rows of an rj45 grid. With 3+ rows the per-row
+    number labels (drawn ~15 units under each row) need room in the gap."""
+    nr, _ = _grid(seg)
+    return GEO['rj45']['row_pitch'] if nr < 3 else 58
+
 def _rj_shift(seg):
     """Downward shift (natural units) so EVERY 'up' row in the segment keeps its
     >=30 label clearance — and the rows below move with it, preserving pitch."""
     nr, _ = _grid(seg)
     sides = seg.get('sides') or [seg.get('side', 'down')] * nr
     top = seg.get('top', 12)
-    rp = GEO['rj45']['row_pitch']
+    rp = _row_pitch(seg)
     need = [30 - (top + gi * rp) for gi in range(nr) if sides[gi] == 'up']
     return max(need) if need else 0
 
@@ -264,7 +270,7 @@ def _seg_bottom(seg, base_h, delta=0):
         sides = seg.get('sides') or [seg.get('side', 'down')] * nr
         top = seg.get('top', 12) + _rj_shift(seg) + delta
         lab = 15 if 'down' in sides else 0
-        return top + (nr - 1) * GEO['rj45']['row_pitch'] + GEO['rj45']['h'] + lab
+        return top + (nr - 1) * _row_pitch(seg) + GEO['rj45']['h'] + lab
     if k == 'cage':
         w, h, pitch = _cage_size(seg)
         cols = 1 if seg.get('orient') == 'col' else seg.get('cols', seg['n'])
@@ -295,9 +301,10 @@ def _resolve_tops(segs):
             sides = seg.get('sides') or [seg.get('side', 'down')] * nr
             g = GEO['rj45']
             w = cols * g['pitch']
+            rp = _row_pitch(seg)
             t0 = seg.get('top', 12) + _rj_shift(seg)
             for gi in range(nr):
-                t = t0 + gi * g['row_pitch']
+                t = t0 + gi * rp
                 rects.append((t, t + g['h']))
         elif k == 'cage':
             w0, h0, pitch0 = _cage_size(seg)
@@ -375,9 +382,10 @@ def draw_panel(spec, y_base, x_off=0, S=1.0):
             g = GEO['rj45']
             sides = seg.get('sides') or [seg.get('side', 'down')] * nr
             x_line = x
+            rp = _row_pitch(seg)
             top_base = seg.get('top', 12) + _rj_shift(seg)
             for gi in range(nr):
-                ry = y_base + (top_base + di + gi * g['row_pitch']) * S
+                ry = y_base + (top_base + di + gi * rp) * S
                 side = sides[gi]
                 xx = x_line
                 for ci in range(cols):
