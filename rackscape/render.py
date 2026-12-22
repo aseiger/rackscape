@@ -242,19 +242,17 @@ def _cage_size(seg):
     g = GEO.get(seg.get('type', 'sfp'), GEO['sfp'])
     return g['w'], g['h'], g['pitch']
 
-def _seg_bottom(seg, base_h):
+def _seg_bottom(seg, base_h, delta=0):
     """natural-space bottom extent of a segment (for chassis height + vcentering)"""
     k = seg['kind']
     if k == 'lcd':
-        return seg.get('top', 6) + seg.get('h', 42)
+        return seg.get('top', 6) + delta + seg.get('h', 42)
     if k == 'block':
-        return seg.get('top', 12) + seg.get('h', 30) + 11
+        return seg.get('top', 12) + delta + seg.get('h', 30) + 11
     if k == 'rj45':
         nr, _ = _grid(seg)
         sides = seg.get('sides') or [seg.get('side', 'down')] * nr
-        top = seg.get('top', 12)
-        if sides[0] == 'up' and top < 30:
-            top = 30
+        top = max(seg.get('top', 12), 30 if sides[0] == 'up' else 0) + delta
         lab = 15 if 'down' in sides else 0
         return top + (nr - 1) * GEO['rj45']['row_pitch'] + GEO['rj45']['h'] + lab
     if k == 'cage':
@@ -262,8 +260,62 @@ def _seg_bottom(seg, base_h):
         cols = 1 if seg.get('orient') == 'col' else seg.get('cols', seg['n'])
         nr = -(-seg['n'] // cols)
         if seg.get('vcenter'): return base_h
-        return seg.get('top', 12 if seg.get('orient') == 'col' else 18) + nr * h + (nr - 1) * 22 + 13
+        return (seg.get('top', 12 if seg.get('orient') == 'col' else 18) + delta
+                + nr * h + (nr - 1) * 22 + 13)
     return 0
+
+def _resolve_tops(segs):
+    """Per-segment natural-unit top shifts so no two overlapping-x segments collide.
+    The 'up' row clamp (top>=30) can otherwise push into a separately-specified
+    lower row; specs need not know about it — the engine guarantees clearance."""
+    ROWGAP = 14                      # same visual gap as row_pitch - port height
+    anchors, x = {}, 0.0
+    placed, deltas = [], []
+    for seg in segs:
+        k = seg['kind']
+        if k == 'gap':
+            deltas.append(0); x += seg['px']; continue
+        if seg.get('align_left') in anchors:
+            x = anchors[seg['align_left']]
+        if seg.get('id'):
+            anchors[seg['id']] = x
+        rects, w = [], 0.0
+        if k == 'rj45':
+            nr, cols = _grid(seg)
+            sides = seg.get('sides') or [seg.get('side', 'down')] * nr
+            g = GEO['rj45']
+            w = cols * g['pitch']
+            for gi in range(nr):
+                t = max(seg.get('top', 12), 30 if sides[gi] == 'up' else 0) + gi * g['row_pitch']
+                rects.append((t, t + g['h']))
+        elif k == 'cage':
+            w0, h0, pitch0 = _cage_size(seg)
+            cols = 1 if seg.get('orient') == 'col' else seg.get('cols', seg['n'])
+            nr = -(-seg['n'] // cols)
+            w = cols * pitch0
+            if not seg.get('vcenter'):        # vcenter floats; it never stacks rows
+                t = seg.get('top', 12 if seg.get('orient') == 'col' else 18)
+                rects.append((t, t + nr * h0 + (nr - 1) * 22))
+        elif k == 'lcd':
+            w, t = 96.0, seg.get('top', 6)
+            rects.append((t, t + seg.get('h', 42)))
+        elif k == 'block':
+            w = seg.get('w', 30)
+            t = seg.get('top', 12)
+            rects.append((t, t + seg.get('h', 30)))
+        d = 0.0
+        if rects:
+            need = 0.0
+            for (px0, px1, prs) in placed:
+                if x < px1 - 0.5 and px0 < x + w - 0.5:
+                    for (_pt, pb) in prs:
+                        for (pt, _pb) in rects:
+                            need = max(need, pb + ROWGAP - pt)
+            d = max(0.0, need)
+            placed.append((x, x + w, [(t + d, b + d) for (t, b) in rects]))
+        deltas.append(d)
+        x += w + (seg.get('gap_after', 8) if k == 'block' else 0)
+    return deltas
 
 def draw_panel(spec, y_base, x_off=0, S=1.0):
     """Uniform scale S of the whole physical panel graphic.
@@ -272,16 +324,18 @@ def draw_panel(spec, y_base, x_off=0, S=1.0):
     vcenter,label,side}, lcd {lines,h,top}, block {w,h,label,fill,stroke,top}, gap {px}.
     returns anchors {pid:(exit_x, top, bottom, side)}, cells, width, chassis_h"""
     pan = spec['panel']; segs = pan['segments']
+    deltas = _resolve_tops(segs)
     # pass A: content height from non-vcenter segments (for vcenter + chassis height)
     base_h = 40
-    for seg in segs:
+    for i, seg in enumerate(segs):
         if not (seg.get('kind') == 'cage' and seg.get('vcenter')):
-            base_h = max(base_h, _seg_bottom(seg, base_h))
+            base_h = max(base_h, _seg_bottom(seg, base_h, deltas[i]))
     # pass B: draw left->right
     cells, px, x = [], {}, 60 + x_off
     right_edge = 40 + x_off
     anchors_x = {}
-    for seg in segs:
+    for i, seg in enumerate(segs):
+        di = deltas[i]
         k = seg['kind']
         if k == 'gap':
             x += seg['px'] * S; continue
@@ -291,7 +345,7 @@ def draw_panel(spec, y_base, x_off=0, S=1.0):
             anchors_x[seg['id']] = x
         if k == 'lcd':
             h = seg.get('h', 42) * S
-            ly = y_base + seg.get('top', 6) * S
+            ly = y_base + (seg.get('top', 6) + di) * S
             cells.append(f'<rect x="{x}" y="{ly}" width="{96*S}" height="{h}" rx="3" fill="#0d2b1c" stroke="#3a5f4b"/>')
             for j, line in enumerate(seg.get('lines', [])):
                 cells.append(f'<text x="{x+8*S}" y="{ly+(14+j*14)*S}" font-size="{9*S}" fill="#7fd6a2" font-family="ui-monospace,Consolas,monospace">{esc(line)}</text>')
@@ -300,7 +354,7 @@ def draw_panel(spec, y_base, x_off=0, S=1.0):
             right_edge = max(right_edge, x + 96*S); x += 96*S; continue
         if k == 'block':
             bw, bh = seg.get('w', 30)*S, seg.get('h', 30)*S
-            by = y_base + seg.get('top', 12)*S
+            by = y_base + (seg.get('top', 12) + di) * S
             cells.append(f'<rect x="{x}" y="{by}" width="{bw}" height="{bh}" rx="3" fill="{seg.get("fill","#f4f4f4")}" stroke="{seg.get("stroke","#999")}"/>')
             if seg.get('label'):
                 cells.append(f'<text x="{x+bw/2}" y="{by+bh+11}" font-size="9" text-anchor="middle" fill="#555">{esc(seg["label"])}</text>')
@@ -314,7 +368,7 @@ def draw_panel(spec, y_base, x_off=0, S=1.0):
                 top_eff = seg.get('top', 12)
                 if sides[gi] == 'up' and top_eff < 30:
                     top_eff = 30          # outline->glyph-top == bottom outline margin
-                ry = y_base + (top_eff + gi * g['row_pitch']) * S
+                ry = y_base + (top_eff + di + gi * g['row_pitch']) * S
                 side = sides[gi]
                 xx = x_line
                 for ci in range(cols):
@@ -353,7 +407,8 @@ def draw_panel(spec, y_base, x_off=0, S=1.0):
             cols = 1 if seg.get('orient') == 'col' else seg.get('cols', seg['n'])
             nr = -(-seg['n'] // cols)
             grid_h = nr * h0 + (nr - 1) * 22
-            top0 = (base_h - grid_h) / 2 if seg.get('vcenter') else seg.get('top', 12 if cols == 1 else 18)
+            top0 = (base_h - grid_h) / 2 if seg.get('vcenter') \
+                else seg.get('top', 12 if cols == 1 else 18) + di
             x_line = x
             order = seg.get('order', 'row')
             seq = list(range(seg['n'])) if order != 'col' else \

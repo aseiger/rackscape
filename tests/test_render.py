@@ -449,6 +449,38 @@ class TestValidation(unittest.TestCase):
             os.chdir(old)
 
 
+class TestRowClearance(unittest.TestCase):
+    def test_two_segment_rows_get_gap(self):
+        # the up-row clamp (top>=30) must not push into a separately specified
+        # lower row at top=60; engine shifts it down to 30+34+14 = 78
+        from rackscape.render import _resolve_tops
+        segs = [{'kind': 'rj45', 'id': 'b', 'n': 6, 'start': 1, 'top': 12, 'side': 'up'},
+                {'kind': 'rj45', 'align_left': 'b', 'n': 6, 'start': 7, 'top': 60, 'side': 'down'}]
+        d = _resolve_tops(segs)
+        self.assertEqual(d[0], 0)
+        self.assertGreaterEqual(d[1], 18)
+
+    def test_single_grid_segment_unshifted(self):
+        from rackscape.render import _resolve_tops
+        segs = [{'kind': 'rj45', 'n': 24, 'cols': 12, 'start': 1, 'top': 12,
+                 'sides': ['up', 'down']}]
+        self.assertEqual(_resolve_tops(segs), [0])
+
+    def test_side_by_side_segments_unshifted(self):
+        from rackscape.render import _resolve_tops
+        segs = [{'kind': 'rj45', 'n': 8, 'start': 1, 'top': 12, 'side': 'down'},
+                {'kind': 'gap', 'px': 20},
+                {'kind': 'cage', 'type': 'sfp+', 'n': 4, 'idfmt': 's{}', 'top': 12}]
+        self.assertEqual(_resolve_tops(segs), [0, 0, 0])
+
+    def test_cage_below_row_shifted(self):
+        from rackscape.render import _resolve_tops
+        segs = [{'kind': 'rj45', 'id': 'b', 'n': 4, 'start': 1, 'top': 12, 'side': 'up'},
+                {'kind': 'cage', 'type': 'sfp', 'n': 2, 'idfmt': 'x{}', 'align_left': 'b', 'top': 40}]
+        d = _resolve_tops(segs)
+        self.assertGreaterEqual(d[1], (30 + 34 + 14) - 40)
+
+
 class TestConnectorSlope(unittest.TestCase):
     """No connector line may lean more than 60 degrees off vertical."""
     import math as _m
