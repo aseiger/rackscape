@@ -33,7 +33,7 @@
     "side": "down"
    }
   ],
-  "uplink": "q0"
+  "uplink": "q1"
  },
  "ports": {
   "1": {
@@ -180,7 +180,7 @@
     ]
    }
   },
-  "q0": {
+  "q2": {
    "up": true,
    "learned": true,
    "poe_on": false,
@@ -192,7 +192,7 @@
     "tag": "lag 1",
     "lines": [
      [
-      "SPINE A",
+      "SPINE B",
       "2\u00d7400G LAG"
      ]
     ]
@@ -210,7 +210,7 @@
     "tag": "lag 1",
     "lines": [
      [
-      "SPINE B",
+      "SPINE A",
       "2\u00d7400G LAG"
      ]
     ]

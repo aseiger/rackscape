@@ -34,6 +34,13 @@ ports, evidence tags, custom legend chips.*
 * **Device blocks** connected to every port: auto-sized, collision-pushed while
   preserving port order, band-centred under their ports; upper bands share a bottom
   edge and lower bands a top edge so connector lines never cross a neighbour box.
+* **Trunk tokens** — a port carrying many VLANs shows a short token (`T1`) and the panel's
+  `trunks` map spells every one out in a color-coded footer: `{"T1": "v10 +v20 +v30"}`.
+  Nothing gets truncated; dense panels stay readable.
+
+* **Label auto-fit** — VLAN text shrinks to fit its port (and keeps clear of the PoE
+  badge); if even that is impossible it ellipsizes rather than spilling into a neighbour.
+
 * **Connector slope cap** — lines never lean more than `panel.max_angle` degrees off
   vertical (default **80**); bands are automatically pushed farther from the chassis so
   that holds. Lower it (e.g. 45) for straighter, taller layouts; raise it toward 80 to

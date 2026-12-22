@@ -44,7 +44,7 @@
     "side": "down"
    }
   ],
-  "uplink": "s0"
+  "uplink": "s1"
  },
  "ports": {
   "1": {
@@ -379,7 +379,7 @@
     ]
    }
   },
-  "s0": {
+  "s1": {
    "up": true,
    "learned": true,
    "poe_on": false,

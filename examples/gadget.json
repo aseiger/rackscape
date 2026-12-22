@@ -61,7 +61,7 @@
     "side": "down"
    }
   ],
-  "uplink": "mgmt"
+  "uplink": "0"
  },
  "ports": {
   "1": {
@@ -158,7 +158,7 @@
    "vlan_label": "v1",
    "vlan_color": "#4a7ebb"
   },
-  "mgmt": {
+  "0": {
    "up": true,
    "learned": true,
    "poe_on": false,

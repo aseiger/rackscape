@@ -149,9 +149,12 @@ class TestUplinks(unittest.TestCase):
         self.assertIn('#c9a227', svg)
 
     def test_uplink_not_in_ports(self):
+        # a dangling uplink reference is now a validation error, not silent no-op
         spec = base_spec([{'kind': 'rj45', 'n': 2, 'start': 1, 'idfmt': 'p{}', 'side': 'down'}],
                          {'p1': mk_port()}, uplink='p99')
-        render_str(spec)
+        with self.assertRaises(SpecError) as cm:
+            render_str(spec)
+        self.assertIn("no such port id 'p99'", str(cm.exception))
 
 
 class TestBlocks(unittest.TestCase):
@@ -391,6 +394,30 @@ class TestValidation(unittest.TestCase):
     def test_virtual_panel_errors(self):
         self._bad({'name': 'v', 'panel': {'kind': 'virtual'}}, "non-empty")
         self._bad({'name': 'v', 'panel': {'kind': 'virtual', 'ports': [{'lab': 'x'}]}}, "'name'")
+
+    def test_orphan_port_state_detected(self):
+        # state keyed 's0' but segment numbers from 1 -> 's1'
+        self._bad(base_spec([{'kind': 'cage', 'type': 'sfp', 'n': 1, 'idfmt': 's{}'}],
+                            {'s0': {'learned': True}}),
+                  "no such panel port", "did you mean 's1'")
+
+    def test_bad_uplink_reference(self):
+        sp = base_spec([{'kind': 'rj45', 'n': 2}], {})
+        sp['panel']['uplink'] = 'p9'
+        self._bad(sp, "panel.uplink", "no such port id 'p9'")
+
+    def test_trunks_bad_shape(self):
+        sp = base_spec([{'kind': 'rj45', 'n': 1}], {'1': mk_port()})
+        sp['trunks'] = ['T1']
+        self._bad(sp, 'trunks', 'must be an object')
+
+    def test_trunks_footer_renders(self):
+        p = mk_port(); p['vlan_label'] = 'T1'
+        sp = base_spec([{'kind': 'rj45', 'n': 1}], {'1': p})
+        sp['trunks'] = {'T1': 'v10 +v20 +v30'}
+        svg = render_str(sp)
+        self.assertIn('>Trunks<', svg)
+        self.assertIn('+v30', svg)
 
     def test_typo_port_key_hint(self):
         self._bad(base_spec([{'kind': 'rj45', 'n': 1}], {'p1': {'blk': {}}}),

@@ -1,0 +1,258 @@
+{
+ "name": "vlan-mixed",
+ "title": "VLAN config F \u2014 mixed roles on one panel: access, trunks, voice, long trunk, all, down, no-MAC",
+ "stamp": "synthetic",
+ "legend_vlans": {
+  "10": "Data",
+  "20": "Servers",
+  "30": "Storage",
+  "40": "Guest",
+  "100": "Voice"
+ },
+ "vlan_colors": {
+  "10": "#4a7ebb",
+  "20": "#5c8a34",
+  "30": "#b58900",
+  "40": "#d1414f",
+  "100": "#8a6dbb"
+ },
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "id": "b",
+    "n": 6,
+    "start": 1,
+    "top": 12,
+    "side": "up"
+   },
+   {
+    "kind": "rj45",
+    "align_left": "b",
+    "n": 6,
+    "start": 7,
+    "top": 60,
+    "side": "down"
+   }
+  ]
+ },
+ "ports": {
+  "1": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "pc-desk",
+      "10.0.10.5"
+     ]
+    ]
+   }
+  },
+  "2": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v20",
+   "vlan_color": "#5c8a34",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "nas",
+      "10.0.20.2"
+     ]
+    ]
+   }
+  },
+  "3": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10 +v20",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "server-2nic",
+      "10.0.10.7 \u00b7 10.0.20.7"
+     ]
+    ]
+   }
+  },
+  "4": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 6.8,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "lldp",
+    "lines": [
+     [
+      "ip-phone",
+      "10.0.100.9"
+     ],
+     [
+      "pc-behind",
+      "10.0.10.9"
+     ]
+    ]
+   }
+  },
+  "5": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "T1",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "router-on-a-stick",
+    "lines": [
+     [
+      "lab-firewall",
+      "8 tagged nets"
+     ]
+    ]
+   }
+  },
+  "6": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "all",
+   "vlan_color": "#8a6d1a",
+   "block": {
+    "kind": "core",
+    "tag": "",
+    "lines": [
+     [
+      "CORE",
+      "trunk"
+     ]
+    ]
+   }
+  },
+  "7": {
+   "up": false,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "",
+   "vlan_color": "#667"
+  },
+  "8": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "",
+   "vlan_color": "#667",
+   "block": {
+    "kind": "nomac",
+    "tag": "",
+    "lines": [
+     [
+      "laptop-dhcp-just-gone",
+      ""
+     ]
+    ]
+   }
+  },
+  "9": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v30",
+   "vlan_color": "#b58900",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "backup-drive",
+      "10.0.30.4"
+     ]
+    ]
+   }
+  },
+  "10": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "T2",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "srv-ha-pair",
+      "no native net"
+     ]
+    ]
+   }
+  },
+  "11": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v40",
+   "vlan_color": "#d1414f",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "guest-ap",
+      "10.0.40.1"
+     ]
+    ]
+   }
+  },
+  "12": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "all",
+   "vlan_color": "#8a6d1a",
+   "block": {
+    "kind": "core",
+    "tag": "",
+    "lines": [
+     [
+      "DISTRO-2",
+      "trunk"
+     ]
+    ]
+   }
+  }
+ },
+ "trunks": {
+  "T1": "v10 +v20 +v30 +v40 +v50",
+  "T2": [
+   "v20",
+   "+v30"
+  ]
+ }
+}

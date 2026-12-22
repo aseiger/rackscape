@@ -201,6 +201,23 @@ def validate(spec):
                         for l in lines)):
                     err(at + '.block.lines',
                         f"must be a non-empty list of [name, ips] string pairs, got {lines!r}")
+    tr = spec.get('trunks')
+    if tr is not None:
+        if not isinstance(tr, dict):
+            err('trunks', f"must be an object mapping token -> VLAN list, got {type(tr).__name__}")
+        else:
+            for tok, v in tr.items():
+                if not (isinstance(v, str) or
+                        (isinstance(v, list) and v and all(isinstance(x, str) for x in v))):
+                    err(f'trunks[{tok!r}]', "must be a string or a non-empty list of strings")
+    # cross-reference: state must attach to a real panel port; uplink must exist
+    for pid in ports:
+        if pid not in port_owner:
+            err(f"ports[{pid!r}]", "no such panel port" + _didyoumean(pid, sorted(port_owner))
+                + "; ids come from each segment's idfmt+start")
+    up = spec['panel'].get('uplink')
+    if up is not None and up not in port_owner:
+        err('panel.uplink', f"no such port id {up!r}" + _didyoumean(up, sorted(port_owner)))
     return errs
 
 
@@ -315,9 +332,14 @@ def draw_panel(spec, y_base, x_off=0, S=1.0):
                     cells.append(f'<rect x="{po}" y="{ry}" width="{pw}" height="{ph}" rx="{4*S}" fill="{fill}" stroke="{stroke}" stroke-width="1.6"/>')
                     cells.append(f'<rect x="{po+9*S}" y="{ry+7*S}" width="{26*S}" height="{20*S}" rx="{2*S}" fill="#fff" stroke="{stroke}" stroke-width="0.8"/>')
                     laby = ry - max(7, 8*S) if side == 'up' else ry + ph + max(12, 15*S)
-                    cells.append(f'<text x="{po+pw/2}" y="{laby}" font-size="10" text-anchor="middle" fill="#333">{num}</text>')
+                    cells.append(f'<text x="{po+pw/2}" y="{laby}" font-size="10" text-anchor="middle" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke fill">{num}</text>')
                     if st.get('vlan_label'):
-                        cells.append(f'<text x="{po+pw/2}" y="{ry+ph-5*S}" font-size="{max(7.5, 8.5*S)}" text-anchor="middle" fill="{st.get("vlan_color","#667")}">{esc(st["vlan_label"])}</text>')
+                        vlab = str(st['vlan_label']); vfs = max(7.5, 8.5*S)
+                        dotz = 13 * S if st.get('poe_on') else 0   # keep clear of PoE badge
+                        avail = pw - dotz - 4
+                        need = len(vlab) * vfs * 0.58
+                        if need > avail: vfs = max(4.5, vfs * avail / need)
+                        cells.append(f'<text x="{po+(pw-dotz)/2}" y="{ry+ph-4*S}" font-size="{vfs:.1f}" text-anchor="middle" fill="{st.get("vlan_color","#667")}" stroke="#fff" stroke-width="2.5" paint-order="stroke fill">{esc(vlab)}</text>')
                     if st.get('poe_on'):
                         r = max(6, 6*S)
                         cells.append(f'<circle cx="{po+pw-4*S}" cy="{ry-3}" r="{r}" fill="#e07b00"/>'
@@ -356,9 +378,12 @@ def draw_panel(spec, y_base, x_off=0, S=1.0):
                 cells.append(f'<rect x="{so}" y="{sy}" width="{swd}" height="{shd}" rx="{3*S}" fill="{fill}" stroke="{stroke}" stroke-width="1.8"/>')
                 cells.append(f'<rect x="{so+6*S}" y="{sy+5*S}" width="{(w0-12)*S}" height="{max(10,(h0-10))*S}" rx="{1.5*S}" fill="#fff" stroke="{stroke}" stroke-width="0.8"/>')
                 lab = seg.get('label') if i == 0 and seg.get('label') else num
-                cells.append(f'<text x="{so+swd/2}" y="{sy+shd+max(10, 13*S)}" font-size="9.5" text-anchor="middle" fill="#333">{esc(lab)}</text>')
+                cells.append(f'<text x="{so+swd/2}" y="{sy+shd+max(10, 13*S)}" font-size="9.5" text-anchor="middle" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke fill">{esc(lab)}</text>')
                 if st.get('vlan_label'):
-                    cells.append(f'<text x="{so+swd/2}" y="{sy+shd-4*S}" font-size="{max(7.5, 8.5*S)}" text-anchor="middle" fill="{st.get("vlan_color","#667")}">{esc(st["vlan_label"])}</text>')
+                    vlab = str(st['vlan_label']); vfs = max(7.5, 8.5*S)
+                    need = len(vlab) * vfs * 0.58
+                    if need > swd - 3: vfs = max(4.5, vfs * (swd - 3) / need)
+                    cells.append(f'<text x="{so+swd/2}" y="{sy+shd-3*S}" font-size="{vfs:.1f}" text-anchor="middle" fill="{st.get("vlan_color","#667")}" stroke="#fff" stroke-width="2.5" paint-order="stroke fill">{esc(vlab)}</text>')
                 px[pid] = (so + swd/2, sy, sy + shd, seg.get('side', 'down'))
                 right_edge = max(right_edge, so + swd)
             x = x_line + cols * pitch0 * S
@@ -476,7 +501,20 @@ def render_svg(spec, cells, chassis_w, chassis_h, y_base, drops, x_off=0, up_gap
     if dn_gap is None:
         dn_gap = 14 + LANE*max(len(ups), len(downs)) + 12
     dn_start = y_base + chassis_h + dn_gap
-    H = dn_start + max([dims[id(t)][1] for t in downs], default=0) + 50
+    trunks = spec.get('trunks') or {}
+    footer_h = 40 + 15 * len(trunks) if trunks else 0
+    H = dn_start + max([dims[id(t)][1] for t in downs], default=0) + 50 + footer_h
+    up_bottom = y_base - up_gap
+    # place every block once; z-order below is lines -> cells -> dots/blocks so
+    # connectors run UNDER the panel and never scribble across VLAN labels
+    place = []
+    for grp, block_y in ((ups, up_bottom), (downs, dn_start)):
+        slots = _band_slots(grp, dims, W)
+        for idx, t in enumerate(grp):
+            w, h = dims[id(t)]
+            bx = slots[idx]
+            by = block_y - h if t[3] == 'up' else block_y
+            place.append((t, bx, bx + w/2, by, w, h))
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
          '<rect width="100%" height="100%" fill="white"/>',
          '<style>text{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}</style>',
@@ -496,22 +534,33 @@ def render_svg(spec, cells, chassis_w, chassis_h, y_base, drops, x_off=0, up_gap
                  f'<text x="{56+i*132}" y="78" font-size="10" fill="#555">v{v} {esc(n)}</text>'
                  for i, (v, n) in enumerate(vlans.items())),
          (f'<text x="{40+len(vlans)*132}" y="78" font-size="10" fill="#777">PVID plain · +trunked</text>' if vlans else ''),
-         f'<rect x="{40+x_off}" y="{y_base}" width="{chassis_w}" height="{chassis_h}" rx="10" fill="#eceff1" stroke="#90a4ae" stroke-width="1.5"/>'] + cells
-    up_bottom = y_base - up_gap
-    for grp, block_y in ((ups, up_bottom), (downs, dn_start)):
-        slots = _band_slots(grp, dims, W)
-        for idx, t in enumerate(grp):
-            pid, ex, edge_y, side, kind, lines, tag, lbl = t
-            w, h = dims[id(t)]
-            bx = slots[idx]; cx = bx + w/2
-            col = {'core': '#c9a227', 'nomac': '#ccc', 'dev': '#5b7fae'}.get(kind, '#5b7fae')
-            by = block_y - h if side == 'up' else block_y
-            ty = block_y
-            s.append(f'<line x1="{ex}" y1="{edge_y}" x2="{cx:.0f}" y2="{ty:.0f}" stroke="{col}" stroke-width="{3 if kind=="core" else 1.8}" opacity="0.9"/>')
-            s.append(f'<circle cx="{ex}" cy="{edge_y}" r="3" fill="{col}"/>')
-            if lbl:
-                s.append(f'<text x="{ex+8}" y="{edge_y + (-10 if side=="up" else 30):.0f}" font-size="10.5" font-weight="600" fill="#e07b00">{esc(lbl)}</text>')
-            s.append(draw_block(lines, bx, by, w, h, kind=kind, tag=tag))
+         f'<rect x="{40+x_off}" y="{y_base}" width="{chassis_w}" height="{chassis_h}" rx="10" fill="#eceff1" stroke="#90a4ae" stroke-width="1.5"/>']
+    for t, bx, cx, by, w, h in place:                     # 1. connector lines
+        ex, edge_y, side, kind = t[1], t[2], t[3], t[4]
+        col = {'core': '#c9a227', 'nomac': '#ccc', 'dev': '#5b7fae'}.get(kind, '#5b7fae')
+        ty = by + h if side == 'up' else by               # block edge facing the panel
+        s.append(f'<line x1="{ex}" y1="{edge_y}" x2="{cx:.0f}" y2="{ty:.0f}" stroke="{col}" stroke-width="{3 if kind=="core" else 1.8}" opacity="0.9"/>')
+    s += cells                                            # 2. panel cells on top of lines
+    for t, bx, cx, by, w, h in place:                     # 3. dots, watts, blocks topmost
+        pid, ex, edge_y, side, kind, lines, tag, lbl = t
+        col = {'core': '#c9a227', 'nomac': '#ccc', 'dev': '#5b7fae'}.get(kind, '#5b7fae')
+        s.append(f'<circle cx="{ex}" cy="{edge_y}" r="3" fill="{col}"/>')
+        if lbl:
+            s.append(f'<text x="{ex+8}" y="{edge_y + (-10 if side=="up" else 30):.0f}" font-size="10.5" font-weight="600" fill="#e07b00">{esc(lbl)}</text>')
+        s.append(draw_block(lines, bx, by, w, h, kind=kind, tag=tag))
+    if trunks:
+        fy = H - 16 - 15 * (len(trunks) - 1)
+        s.append(f'<text x="40" y="{fy - 16}" font-size="11" font-weight="700" fill="#333">Trunks</text>')
+        for tok, vlist in trunks.items():
+            toks = vlist if isinstance(vlist, str) else ' '.join(vlist)
+            s.append(f'<text x="40" y="{fy}" font-size="10.5" font-weight="700" fill="#333">{esc(tok)}</text>')
+            tx = 78
+            for wtok in str(toks).split():
+                cid = wtok.lstrip('+v') if wtok.startswith(('+v', 'v')) else None
+                col = vcolors.get(cid, '#555') if cid else '#555'
+                s.append(f'<text x="{tx}" y="{fy}" font-size="10.5" fill="{col}">{esc(wtok)}</text>')
+                tx += len(wtok) * 6.3 + 8
+            fy += 15
     s.append('</svg>')
     return '\n'.join(s)
 
