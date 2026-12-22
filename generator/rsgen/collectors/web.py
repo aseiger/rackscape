@@ -10,7 +10,7 @@ Pages fetched per device (defaults match this firmware family):
   fwd   GET  /mac.cgi?page=fwd_tbl      MAC forwarding table (No,MAC,VLAN,Type,Port)
   stats GET  /port.cgi?page=stats       port state (Port N, Enable, Link Up/Down, ...)
   pvid  GET  /vlan.cgi?page=port_based  per-port PVID (Port N, PVID, Accepted)
-  poe   POST /pse_port                  PoE per port (Port N, en, On/Off, class, W, V, mA)
+  poe   POST /pse_port.cgi                  PoE per port (Port N, en, On/Off, class, W, V, mA)
 
 The HTML parsers are pure functions taking page text — unit-testable against
 saved fixtures without a device.
@@ -23,7 +23,7 @@ DEFAULT_PAGES = {
     'fwd':   ('GET', '/mac.cgi?page=fwd_tbl'),
     'stats': ('GET', '/port.cgi?page=stats'),
     'pvid':  ('GET', '/vlan.cgi?page=port_based'),
-    'poe':   ('POST', '/pse_port'),
+    'poe':   ('POST', '/pse_port.cgi'),
 }
 MAC_RE = re.compile(r'^[0-9a-f]{2}([:-][0-9a-f]{2}){5}$')
 
