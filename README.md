@@ -52,6 +52,13 @@ ports, evidence tags, custom legend chips.*
   ~60 % of its widest device band, so connector lines come out near-vertical
   (`panel.scale_to` tunes it).
 
+## Generating specs
+
+Hand-writing specs works for one-offs; for real networks see
+[`generator/`](generator/README.md) — an evidence collector (SNMPv2c + web-firmware
+drivers) that audits switches and emits validated rackscape specs. It gates every
+output through `python3 -m rackscape --check`.
+
 ## Spec format (one JSON per panel)
 
 ```jsonc
