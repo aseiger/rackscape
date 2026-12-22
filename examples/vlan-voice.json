@@ -1,0 +1,401 @@
+{
+ "name": "vlan-voice",
+ "title": "VLAN config B \u2014 PoE access with tagged voice VLAN on every port",
+ "stamp": "synthetic",
+ "legend_vlans": {
+  "10": "Data",
+  "100": "Voice"
+ },
+ "vlan_colors": {
+  "10": "#4a7ebb",
+  "100": "#8a6dbb"
+ },
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "id": "b",
+    "n": 8,
+    "start": 1,
+    "poe": true,
+    "top": 12,
+    "side": "up"
+   },
+   {
+    "kind": "rj45",
+    "align_left": "b",
+    "n": 8,
+    "start": 9,
+    "poe": true,
+    "top": 60,
+    "side": "down"
+   },
+   {
+    "kind": "gap",
+    "px": 22
+   },
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 2,
+    "idfmt": "s{}",
+    "up": 0,
+    "vcenter": true,
+    "side": "down"
+   }
+  ],
+  "uplink": "s0"
+ },
+ "ports": {
+  "1": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 6.5,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "lldp",
+    "lines": [
+     [
+      "phone-01",
+      "10.0.100.1"
+     ],
+     [
+      "pc-01",
+      "10.0.10.1"
+     ]
+    ]
+   }
+  },
+  "2": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 9.0,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "lldp",
+    "lines": [
+     [
+      "phone-02",
+      "10.0.100.2"
+     ],
+     [
+      "pc-02",
+      "10.0.10.2"
+     ]
+    ]
+   }
+  },
+  "3": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 11.5,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "phone-03",
+      "10.0.100.3"
+     ]
+    ]
+   }
+  },
+  "4": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 14.0,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "lldp",
+    "lines": [
+     [
+      "phone-04",
+      "10.0.100.4"
+     ],
+     [
+      "pc-04",
+      "10.0.10.4"
+     ]
+    ]
+   }
+  },
+  "5": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 4.0,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "lldp",
+    "lines": [
+     [
+      "phone-05",
+      "10.0.100.5"
+     ],
+     [
+      "pc-05",
+      "10.0.10.5"
+     ]
+    ]
+   }
+  },
+  "6": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 6.5,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "phone-06",
+      "10.0.100.6"
+     ]
+    ]
+   }
+  },
+  "7": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 9.0,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "lldp",
+    "lines": [
+     [
+      "phone-07",
+      "10.0.100.7"
+     ],
+     [
+      "pc-07",
+      "10.0.10.7"
+     ]
+    ]
+   }
+  },
+  "8": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 11.5,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "lldp",
+    "lines": [
+     [
+      "phone-08",
+      "10.0.100.8"
+     ],
+     [
+      "pc-08",
+      "10.0.10.8"
+     ]
+    ]
+   }
+  },
+  "9": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 14.0,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "phone-09",
+      "10.0.100.9"
+     ]
+    ]
+   }
+  },
+  "10": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 4.0,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "lldp",
+    "lines": [
+     [
+      "phone-10",
+      "10.0.100.10"
+     ],
+     [
+      "pc-10",
+      "10.0.10.10"
+     ]
+    ]
+   }
+  },
+  "11": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 6.5,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "lldp",
+    "lines": [
+     [
+      "phone-11",
+      "10.0.100.11"
+     ],
+     [
+      "pc-11",
+      "10.0.10.11"
+     ]
+    ]
+   }
+  },
+  "12": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 9.0,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "phone-12",
+      "10.0.100.12"
+     ]
+    ]
+   }
+  },
+  "13": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 11.5,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "lldp",
+    "lines": [
+     [
+      "phone-13",
+      "10.0.100.13"
+     ],
+     [
+      "pc-13",
+      "10.0.10.13"
+     ]
+    ]
+   }
+  },
+  "14": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 14.0,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "lldp",
+    "lines": [
+     [
+      "phone-14",
+      "10.0.100.14"
+     ],
+     [
+      "pc-14",
+      "10.0.10.14"
+     ]
+    ]
+   }
+  },
+  "15": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 4.0,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "phone-15",
+      "10.0.100.15"
+     ]
+    ]
+   }
+  },
+  "16": {
+   "up": true,
+   "learned": true,
+   "poe_on": true,
+   "watts": 6.5,
+   "vlan_label": "v10 +v100",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "lldp",
+    "lines": [
+     [
+      "phone-16",
+      "10.0.100.16"
+     ],
+     [
+      "pc-16",
+      "10.0.10.16"
+     ]
+    ]
+   }
+  },
+  "s0": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "all",
+   "vlan_color": "#8a6d1a",
+   "block": {
+    "kind": "core",
+    "tag": "",
+    "lines": [
+     [
+      "CORE",
+      "all VLANs trunk"
+     ]
+    ]
+   }
+  }
+ }
+}

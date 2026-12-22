@@ -6,7 +6,8 @@ Layouts are approximated from product photos/manuals for demo purposes;
 not affiliated with any vendor. Writes specs to examples/homelab/, renders
 docs/img/<id>.png (needs google-chrome) and regenerates docs/index.html.
 """
-import json, os, subprocess, sys
+import json, os, re as _re2, subprocess, sys
+from glob import glob
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -188,6 +189,18 @@ def main():
             '<header><h1>rackscape — home-lab switch catalog</h1><p>Layout-only faceplates of popular home-lab switches, '
             'all drawn from JSON specs by the same engine. Layouts approximated from product photos; not affiliated with '
             'any vendor. Specs live in <code>examples/homelab/</code>.</p></header><main>']
+    showcase = [f for f in sorted(glob(os.path.join(ROOT, 'examples', 'vlan-*.json')))]
+    for f in showcase:
+        s = json.load(open(f))
+        spath = render(s, os.path.join(ROOT, 'docs', 'img', s['name'] + '.svg'))
+        sw, sh = map(lambda v: int(float(v)),
+                     _re2.search(r'width="([0-9.]+)" height="([0-9.]+)"', open(spath).read(400)).groups())
+        subprocess.run(['google-chrome', '--headless', '--disable-gpu', '--hide-scrollbars',
+                        '--force-device-scale-factor=1.6', f'--window-size={sw},{sh}',
+                        f'--screenshot={spath[:-4]}.png', 'file://' + spath], capture_output=True)
+        os.remove(spath)
+        cards.append((s['name'], s['title']))
+
     for mid, name in cards:
         html.append(f'<div class="c"><h3>{name}</h3><img src="img/{mid}.png" loading="lazy" alt="{name}"></div>')
     html.append('<div class="c" style="grid-column:1/-1"><h3>The max_angle knob — same panel at 45°, 60° and 70° '

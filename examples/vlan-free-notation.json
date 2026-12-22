@@ -1,0 +1,243 @@
+{
+ "name": "vlan-free-notation",
+ "title": "VLAN config E \u2014 notation is yours: any label, any color, no legend (renderer does not care)",
+ "stamp": "synthetic",
+ "panel": {
+  "segments": [
+   {
+    "kind": "rj45",
+    "id": "b",
+    "n": 6,
+    "start": 1,
+    "top": 12,
+    "side": "up"
+   },
+   {
+    "kind": "rj45",
+    "align_left": "b",
+    "n": 6,
+    "start": 7,
+    "top": 60,
+    "side": "down"
+   }
+  ]
+ },
+ "ports": {
+  "1": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "blue",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "node-01",
+      "172.20.0.1"
+     ]
+    ]
+   }
+  },
+  "2": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "red",
+   "vlan_color": "#d1414f",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "node-02",
+      "172.20.0.2"
+     ]
+    ]
+   }
+  },
+  "3": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "red +amber",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "node-03",
+      "172.20.0.3"
+     ]
+    ]
+   }
+  },
+  "4": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "guest",
+   "vlan_color": "#8a8f98",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "node-04",
+      "172.20.0.4"
+     ]
+    ]
+   }
+  },
+  "5": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "corp+guest",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "node-05",
+      "172.20.0.5"
+     ]
+    ]
+   }
+  },
+  "6": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "green",
+   "vlan_color": "#5c8a34",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "node-06",
+      "172.20.0.6"
+     ]
+    ]
+   }
+  },
+  "7": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "blue",
+   "vlan_color": "#4a7ebb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "node-07",
+      "172.20.0.7"
+     ]
+    ]
+   }
+  },
+  "8": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "red",
+   "vlan_color": "#d1414f",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "node-08",
+      "172.20.0.8"
+     ]
+    ]
+   }
+  },
+  "9": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "red +amber",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "node-09",
+      "172.20.0.9"
+     ]
+    ]
+   }
+  },
+  "10": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "guest",
+   "vlan_color": "#8a8f98",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "node-10",
+      "172.20.0.10"
+     ]
+    ]
+   }
+  },
+  "11": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "corp+guest",
+   "vlan_color": "#556",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "node-11",
+      "172.20.0.11"
+     ]
+    ]
+   }
+  },
+  "12": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "green",
+   "vlan_color": "#5c8a34",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "node-12",
+      "172.20.0.12"
+     ]
+    ]
+   }
+  }
+ }
+}

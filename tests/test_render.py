@@ -392,6 +392,15 @@ class TestValidation(unittest.TestCase):
         self._bad({'name': 'v', 'panel': {'kind': 'virtual'}}, "non-empty")
         self._bad({'name': 'v', 'panel': {'kind': 'virtual', 'ports': [{'lab': 'x'}]}}, "'name'")
 
+    def test_typo_port_key_hint(self):
+        self._bad(base_spec([{'kind': 'rj45', 'n': 1}], {'p1': {'blk': {}}}),
+                  "unknown port key 'blk'", "did you mean 'block'")
+
+    def test_typo_block_key_hint(self):
+        self._bad(base_spec([{'kind': 'rj45', 'n': 1}],
+                            {'p1': {'block': {'kind': 'dev', 'line': [['a', 'b']]}}}),
+                  "unknown block key 'line'", "did you mean 'lines'")
+
     def test_all_errors_reported_at_once(self):
         errs = self._bad(base_spec([{'kind': 'nope1', 'n': 1}, {'kind': 'nope2', 'n': 1}], {}))
         self.assertEqual(len(errs), 2)

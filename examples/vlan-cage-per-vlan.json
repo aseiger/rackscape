@@ -1,0 +1,313 @@
+{
+ "name": "vlan-cage-per-vlan",
+ "title": "VLAN config D \u2014 2\u00d79 SFP28: one VLAN per cage + two all-VLAN uplinks",
+ "stamp": "synthetic",
+ "legend_vlans": {
+  "10": "Users",
+  "20": "Servers",
+  "30": "Storage",
+  "99": "Mgmt"
+ },
+ "vlan_colors": {
+  "10": "#2aa198",
+  "20": "#5c8a34",
+  "30": "#b58900",
+  "99": "#8a6dbb"
+ },
+ "panel": {
+  "segments": [
+   {
+    "kind": "cage",
+    "type": "sfp+",
+    "n": 18,
+    "start": 1,
+    "cols": 9,
+    "idfmt": "x{}",
+    "top": 12,
+    "side": "down"
+   }
+  ],
+  "uplink": "x17"
+ },
+ "ports": {
+  "x1": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10",
+   "vlan_color": "#2aa198",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "to-distro-01",
+      "10.0.10.1"
+     ]
+    ]
+   }
+  },
+  "x2": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v20",
+   "vlan_color": "#5c8a34",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "to-distro-02",
+      "10.0.20.1"
+     ]
+    ]
+   }
+  },
+  "x3": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v30",
+   "vlan_color": "#b58900",
+   "block": null
+  },
+  "x4": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v99",
+   "vlan_color": "#8a6dbb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "to-distro-04",
+      "10.0.99.1"
+     ]
+    ]
+   }
+  },
+  "x5": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10",
+   "vlan_color": "#2aa198",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "to-distro-05",
+      "10.0.10.1"
+     ]
+    ]
+   }
+  },
+  "x6": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v20",
+   "vlan_color": "#5c8a34",
+   "block": null
+  },
+  "x7": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v30",
+   "vlan_color": "#b58900",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "to-distro-07",
+      "10.0.30.1"
+     ]
+    ]
+   }
+  },
+  "x8": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v99",
+   "vlan_color": "#8a6dbb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "to-distro-08",
+      "10.0.99.1"
+     ]
+    ]
+   }
+  },
+  "x9": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10",
+   "vlan_color": "#2aa198",
+   "block": null
+  },
+  "x10": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v20",
+   "vlan_color": "#5c8a34",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "to-distro-10",
+      "10.0.20.1"
+     ]
+    ]
+   }
+  },
+  "x11": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v30",
+   "vlan_color": "#b58900",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "to-distro-11",
+      "10.0.30.1"
+     ]
+    ]
+   }
+  },
+  "x12": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v99",
+   "vlan_color": "#8a6dbb",
+   "block": null
+  },
+  "x13": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v10",
+   "vlan_color": "#2aa198",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "to-distro-13",
+      "10.0.10.1"
+     ]
+    ]
+   }
+  },
+  "x14": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v20",
+   "vlan_color": "#5c8a34",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "to-distro-14",
+      "10.0.20.1"
+     ]
+    ]
+   }
+  },
+  "x15": {
+   "up": true,
+   "learned": false,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v30",
+   "vlan_color": "#b58900",
+   "block": null
+  },
+  "x16": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "v99",
+   "vlan_color": "#8a6dbb",
+   "block": {
+    "kind": "dev",
+    "tag": "",
+    "lines": [
+     [
+      "to-distro-16",
+      "10.0.99.1"
+     ]
+    ]
+   }
+  },
+  "x17": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "all",
+   "vlan_color": "#8a6d1a",
+   "block": {
+    "kind": "core",
+    "tag": "",
+    "lines": [
+     [
+      "CORE 1",
+      "trunk"
+     ]
+    ]
+   }
+  },
+  "x18": {
+   "up": true,
+   "learned": true,
+   "poe_on": false,
+   "watts": null,
+   "vlan_label": "all",
+   "vlan_color": "#8a6d1a",
+   "block": {
+    "kind": "core",
+    "tag": "",
+    "lines": [
+     [
+      "CORE 2",
+      "trunk"
+     ]
+    ]
+   }
+  }
+ }
+}

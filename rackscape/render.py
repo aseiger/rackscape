@@ -175,6 +175,10 @@ def validate(spec):
             at = f"ports[{pid!r}]"
             if not isinstance(st, dict):
                 err(at, f"must be an object, got {type(st).__name__}"); continue
+            known_st = {'up', 'learned', 'poe_on', 'watts', 'vlan_label', 'vlan_color', 'block'}
+            for kk in st:
+                if kk not in known_st:
+                    err(at + '.' + kk, f"unknown port key {kk!r}{_didyoumean(kk, sorted(known_st))}")
             for kk in ('up', 'learned', 'poe_on'):
                 if kk in st and not isinstance(st[kk], bool):
                     err(at + '.' + kk, f"must be true/false, got {st[kk]!r}")
@@ -185,6 +189,9 @@ def validate(spec):
                 if not isinstance(blk, dict):
                     err(at + '.block', f"must be an object, got {type(blk).__name__}")
                     continue
+                for kk in blk:
+                    if kk not in ('kind', 'lines', 'tag'):
+                        err(at + '.block.' + kk, f"unknown block key {kk!r}{_didyoumean(kk, ['kind', 'lines', 'tag'])}")
                 bk = blk.get('kind')
                 if bk not in known_block:
                     err(at + '.block.kind', f"unknown block kind {bk!r}{_didyoumean(bk, known_block)}")
